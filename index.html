@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#37474f">
+<title>Turnario TA — Portogruaro</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ PAGINA PRINCIPALE (Personale) ============ -->
+<section id="pagina-home">
+  <header>
+    <h1>
+      <img id="logo" src="icons/logo.png" alt="Logo Corpo Nazionale dei Vigili del Fuoco"
+           onerror="this.onerror=null; this.src='icons/icon.svg'; this.classList.add('segnaposto')">
+      Turnario TA — Portogruaro
+    </h1>
+    <div class="info-versione">
+      <span id="versione" class="badge"></span>
+      <label>Anno di riferimento
+        <select id="anno" class="anno-menu"></select>
+      </label>
+    </div>
+  </header>
+
+  <p class="azioni-bar">
+    <button id="btn-presenze" class="grande">Presenze</button>
+    <button id="btn-nuova-persona">Inserisci personale</button>
+    <button id="btn-cancella-persona" class="distruttivo">Cancella personale</button>
+    <button id="btn-cambio-rp">Cambio RP</button>
+    <button id="btn-export">Esporta / Copia di sicurezza</button>
+    <button id="btn-import">Importa backup</button>
+    <input type="file" id="file-import" accept="application/json,.json" hidden>
+    <button id="btn-ripristina">Ripristina copia di sicurezza</button>
+  </p>
+
+  <p id="promemoria-backup" class="aiuto" hidden></p>
+
+  <h2>Personale</h2>
+  <p class="aiuto">La colonna RP mostra il salto turno attuale di oggi. Quello tra parentesi è l'RP base.
+     Chi ha una data di uscita resta in archivio: le sue presenze non si perdono, ma non compare più nella compilazione corrente.
+     I dati vivono solo nel browser di questo PC: proteggili con la copia di sicurezza JSON.</p>
+  <label class="toggle toggle-home"><input type="checkbox" id="solo-attivi-home" checked> Solo personale in servizio oggi (togli la spunta per vedere anche chi è uscito o è stato cancellato)</label>
+  <div class="tabella-card">
+    <table id="tabella-personale">
+      <thead>
+        <tr><th>Persona</th><th>Grado</th><th>RP</th><th>RP base</th><th>Aut</th><th>Specializzazioni</th><th>Dal</th><th>Al</th><th></th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ PAGINA PRESENZE (lenzuolo) ============ -->
+<section id="pagina-presenze" hidden>
+  <header class="barra-presenze">
+    <button id="btn-home">← Personale</button>
+    <h2>Presenze <span id="presenze-anno"></span></h2>
+    <label class="toggle"><input type="checkbox" id="solo-attivi" checked> Solo personale in turno</label>
+    <div class="legenda">
+      <span class="lg c-RP"><b>RP</b> riposo</span>
+      <span class="lg c-L"><b>L</b> licenza</span>
+      <span class="lg c-R"><b>R</b> rinforzo</span>
+    </div>
+  </header>
+  <p class="aiuto">Clicca una cella per mettere/togliere una causale. La riga dei mesi scorre al clic;
+     la colonna <b>RP</b> di ogni mese cambia il salto turno di quella persona <b>solo per quel mese</b>
+     (eccezione che non tocca l'archivio generale).</p>
+  <div id="avviso-criticita" hidden></div>
+  <div class="lenzuolo-wrap">
+    <table id="lenzuolo"></table>
+  </div>
+</section>
+
+<!-- ============ MODALE ============ -->
+<div id="modale">
+  <div id="contenitore-modale" class="modale-box">
+    <button id="chiudi-modale" title="Chiudi" aria-label="Chiudi">×</button>
+    <div id="form-persona"></div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

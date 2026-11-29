@@ -1,0 +1,13 @@
+{
+  "name": "Turnario TA — Portogruaro",
+  "short_name": "Turnario PG",
+  "description": "Gestione presenze e turni del Turno TA del Distaccamento di Portogruaro",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef1f4",
+  "theme_color": "#37474f",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

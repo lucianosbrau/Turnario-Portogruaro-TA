@@ -1,0 +1,66 @@
+# Turnario TA — Portogruaro (PWA)
+
+Gestione presenze e turni del Turno TA del Distaccamento di Portogruaro,
+derivata dall'app di Mestre (`lucianosbrau/Turnario-TA-Mestre`, v1.5.1) ma per
+un **solo PC**: niente sincronizzazione multi-dispositivo, niente cloud.
+Tutti i dati restano nel browser di quel PC; la protezione contro la perdita di
+dati è la **copia di sicurezza JSON** (pulsante "Esporta / Copia di sicurezza",
+con promemoria periodico in pagina) da tenere anche su una cartella di rete, se
+esiste. Sito pubblicato: GitHub Pages da `main`.
+
+## Come funziona
+
+- **Pagina principale (Personale)**
+  - Anno di riferimento memorizzato tra le sessioni.
+  - Elenco del personale con grado, RP (salto turno), specializzazioni e
+    periodo di validità (dal / al). Chi esce dal turno resta in archivio.
+  - Nella scheda persona i campi obbligatori sono solo cognome e nome.
+  - Omonimi: se il nominativo esiste già e la persona è uscita, l'app offre di
+    recuperarla (storico presenze intatto); se è ancora in servizio, chiede un
+    nome diverso.
+  - Filtro "Solo personale in servizio oggi" (di default attivo).
+  - Pulsanti: Presenze, Inserisci personale, Cancella personale (reversibile),
+    Cambio RP (definitivo, con decorrenza e storico), Esporta / Copia di
+    sicurezza, Importa backup, Ripristina copia di sicurezza.
+- **Pagina Presenze (il "lenzuolo")**
+  - Tutto l'anno in orizzontale, 12 mesi in fila, nomi fissi a sinistra,
+    intestazioni sticky, colonne colorate per salto turno (palette Excel).
+  - Le celle RP (riposo) sono calcolate dal salto turno. Clicca una cella per
+    assegnare una causale: **L** (licenza), **R** (rinforzo). Elenco causali in
+    ipotesi — la causale Mis è da confermare col committente.
+  - La colonna RP di ogni mese cambia il salto turno di quella persona solo per
+    quel mese (eccezione, non tocca l'archivio).
+  - Righe di conteggio a fondo foglio: **PERSONALE IN TURNO** e **AUTISTI 3°/4°
+    IN SEDE**; sotto la soglia autisti (da definire col committente, per ora
+    disattivata) la cella diventa rossa e appare un unico banner con data e
+    motivo delle criticità future, chiudibile con la X.
+  - Colonne TOT per persona: L, L estive, R.
+- **Esporta**: Excel (foglio Presenze, file .xml SpreadsheetML) e backup JSON
+  completo da usare con Importa. Un backup vuoto non sovrascrive mai un
+  archivio pieno.
+- **Nessuna Sala Operativa**: la pagina e i rinforzi esterni di Mestre non
+  esistono in questa versione.
+- **Grafica**: font Titillium Web (SIL OFL, self-hosted in `fonts/`), icona
+  `icons/icon.svg`; `icons/logo.png`, se caricato, viene mostrato
+  automaticamente (il logo ufficiale del Corpo non va committato in un repo
+  pubblico).
+
+## Dati personali
+
+Il repository è pubblico: nel codice, nei test e nelle PR non vanno mai dati
+reali del personale. Il seed in `js/seed-data.js` è fittizio. I dati veri
+vivono solo nel browser del PC del turno.
+
+## Collaudi
+
+`sh test/run.sh` esegue tutte le suite di regressione (vedi `test/README.md`);
+in CI gira il job `collaudi` a ogni PR su main (`.github/workflows/collaudi.yml`).
+
+## Rilasci
+
+- `APP_VERSION` in `js/config.js` e `CACHE` in `sw.js` si incrementano insieme
+  (`turnario-pg-v<versione>`).
+- Mai push diretti su main: branch `vibe/<slug>` → PR → CI verde → merge; il
+  ruleset su main (verificato via API) impone PR + check `collaudi` + no force
+  push + no deletion.
+- Ogni versione importante ha una nota in `CONTINUITA.md`.

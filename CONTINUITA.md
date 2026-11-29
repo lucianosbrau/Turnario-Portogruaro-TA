@@ -1,0 +1,77 @@
+# CONTINUITÀ — Turnario TA Portogruaro
+
+Documento operativo per chiunque riprenda lo sviluppo dell'app. Contiene le
+decisioni prese, i punti aperti col committente, l'architettura e le convenzioni
+di rilascio. Aggiornarlo a ogni modifica importante.
+
+Ultima versione pubblicata: **1.0.0**.
+
+## Verbale di release 1.0.0 (ossatura iniziale)
+
+- **Cosa**: prima ossatura della PWA Portogruaro, derivata da Mestre v1.5.1 con
+  i tagli decisi dal committente: niente `js/sync.js` (mai copiato), niente
+  pagina Sala Operativa (pagina, lenzuolo `#lenzuolo-so`, rinforzi esterni
+  `soRinforzi`, foglio Excel SO, voci di menu, causale SO, spec `SO115`),
+  niente password/lock (un solo PC). Righe di conteggio a fondo lenzuolo ridotte
+  a **PERSONALE IN TURNO** e **AUTISTI 3°/4° IN SEDE**; colonne TOT per persona
+  L / L estive / R tenute. Motore `js/engine.js` IDENTICO a Mestre (copiato
+  byte-per-byte). Seed fittizio (nomi inventati). Backup JSON con promemoria
+  periodico + guard "backup vuoto non sovrascrive un archivio pieno".
+- **Perché**: consegna in `ISTRUZIONI-PORTOGRUARO.md` (punto 8, voce 3).
+- **Come verificato**: `sh test/run.sh` → `TUTTE LE SUITE PASSATE` (exit 0):
+  reg-statico (coppia APP_VERSION/CACHE `turnario-pg-v1.0.0`, selettori CSS
+  `#lenzuolo`/`#lenzuolo-so` accoppiati, id JS↔HTML, tagli SO/sync, seed
+  fittizio), reg-motore (baseline 183/182 turni), reg-conteggi-soglie (soglia
+  null → nessun rosso/banner; soglia 5 → rosso + banner unico/databile/
+  chiudibile), reg-cancellazione (reversibile + recupero + omonimi),
+  reg-export-excel (solo foglio Presenze, backup JSON, guard import),
+  reg-oggi (data locale Europe/Rome alle 00:30). CI: job `collaudi` su ogni
+  PR/push su main.
+
+## Punti APERTI da chiedere al committente (placeholder in `js/config.js`)
+
+1. **ANCORA** di calibrazione (data → fase/slot). Provvisoria: `2026-09-01 = D A3`
+   (quella di Mestre, da riverificare contro il lenzuolo Excel di Portogruaro).
+2. **Anno di default**: provisorio `2027`.
+3. **Elenco CAUSALI**: ipotesi L, R, RP; **Mis da confermare** (riattivarla in
+   `CAUSALI` quando decisa).
+4. **SOGLIA_AUTISTI_MIN**: `null` = allarme disattivato; quando decisa, la riga
+   AUTISTI 3°/4° diventa rossa sotto soglia e scatta il banner.
+5. **Elenco PERSONALE reale**: entra solo nel browser del PC del turno (mai nel
+   repo); il seed resta fittizio.
+6. **Colonne L / L estive / R** per persona: tenute (prima ipotesi, costo zero).
+7. **N del promemoria backup**: `BACKUP_PROMEMORIA_SETTIMANE = 4` da confermare.
+
+## Architettura e convenzioni (ereditate da Mestre, non negoziabili)
+
+- PWA statica pura: HTML/CSS/vanilla JS (moduli ES), nessuna libreria, nessuno
+  strumento di build nel repo (i bundle dei test vivent solo in /tmp).
+- File: `js/config.js`, `js/engine.js`, `js/store.js` (localStorage, chiave
+  `turnario-pg-v1`), `js/ui.js`, `js/main.js`, `js/seed-data.js`, `sw.js`,
+  `index.html`, `css/style.css`, `manifest.webmanifest`.
+- `APP_VERSION` e `CACHE` del service worker si incrementano INSIEME
+  (`turnario-pg-v<versione>`); il collaudo statico verifica la coppia.
+- Mai sostituzioni in blocco dei selettori CSS del lenzuolo: ogni selettore
+  `#lenzuolo` resta accoppiato a `#lenzuolo-so` anche senza la pagina SO
+  (incidente "pagina rossa" di Mestre v0.15).
+- Dati personali mai nel repository (pubblico): seed fittizio, dati veri solo
+  nel browser.
+- Regola d'oro dei collaudi: ogni fix nasce col suo test che prima fallisce;
+  `sh test/run.sh` deve dare `TUTTE LE SUITE PASSATE`.
+- Coercizione sicura dei campi assenti: mai `(campo + "" || "")` (produce la
+  stringa "undefined").
+- Non reintrodurre mai unioni/fusioni di archivi (niente lapidi di
+  cancellazione: senza sync non servono).
+- I timer vanno azzerati nelle finally (no loading-freeze).
+
+## Regole di rilascio e protezione della repo
+
+- Ruleset su `main` (target branch, enforcement **active**, verificato via API,
+  non a occhio): require PR (0 approvazioni) + required status checks con il job
+  `collaudi` del workflow "Collaudi automatici" + block force push
+  (non_fast_forward) + restrict deletions.
+- Flusso: branch `vibe/<slug>` → PR → CI verde → merge dal web (i merge via
+  CLI/API sono bloccati dall'account GitHub) → pull di main, cancellazione del
+  ramo, aggiornamento di questo documento.
+- Mai push diretti su main, mai forzature.
+- Sito pubblicato: GitHub Pages da `main`, root del repository.
