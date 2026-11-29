@@ -28,6 +28,17 @@ Ultima versione pubblicata: **1.0.0**.
   reg-oggi (data locale Europe/Rome alle 00:30). CI: job `collaudi` su ogni
   PR/push su main.
 
+## Decisioni del committente raccolte in questa sessione
+
+- **Personale**: Portogruaro ha pochi operatori (indicativamente **7**): il seed
+  fittizio e' ridotto a 7 nominativi. **Chi esce dal turno non si cancella**: si
+  mette la data di uscita (campo `Al` in Modifica) e resta in archivio come
+  "non più in servizio". La cancellazione resta disponibile ma reversibile e
+  NON e' la procedura standard (lo dice anche la finestra "Cancella personale").
+- Conseguenza: con ~7 persone la soglia dell'allarme **AUTISTI 3°/4° in sede**
+  va ricalibrata (a Mestre era "<5 rosso", qui sarebbe quasi sempre rosso):
+  resta `SOGLIA_AUTISTI_MIN = null` finché il committente non decide il numero.
+
 ## Punti APERTI da chiedere al committente (placeholder in `js/config.js`)
 
 1. **ANCORA** di calibrazione (data → fase/slot). Provvisoria: `2026-09-01 = D A3`
