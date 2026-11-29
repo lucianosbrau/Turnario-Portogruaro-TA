@@ -2,7 +2,7 @@
 // Versione Portogruaro: un solo PC, niente sincronizzazione, niente Sala Operativa.
 import { APP_VERSION, CAUSALI, SLOT, SLOT_COLOR, GRADI, GRADO_ORDER, AUTISTA, SPEC_FIELDS, MESI, SOGLIA_AUTISTI_MIN, BACKUP_PROMEMORIA_SETTIMANE } from "./config.js";
 import * as store from "./store.js";
-import { turniAnno, attivoIn, rpEffettivo, valoreCella, presente, presenteSede, effettiviTurno, isoToIt, todayIso, cellKey } from "./engine.js";
+import { turniAnno, attivoIn, rpEffettivo, valoreCella, isoToIt, todayIso, cellKey } from "./engine.js";
 
 const $ = (sel) => document.querySelector(sel);
 const anno = () => store.getState().settings.anno;
@@ -27,6 +27,8 @@ export function init() {
   $("#file-import").addEventListener("change", importa);
   $("#btn-cambio-rp").onclick = apriCambioRp;
   $("#btn-ripristina").onclick = apriRipristina;
+  $("#btn-rinforzo").addEventListener("click", () => apriRinforzi());
+  $("#btn-rinforzo-elimina").addEventListener("click", () => apriRinforziElimina());
   function apriRipristina() {
     const lista = store.listaSnapshots();
     $("#form-persona").innerHTML = `
@@ -136,6 +138,23 @@ function renderHome() {
   tb.querySelectorAll("[data-stor]").forEach(b => b.addEventListener("click", () => apriStorico(b.dataset.stor)));
   $("#btn-nuova-persona").onclick = () => apriPersona(null);
   aggiornaPromemoriaBackup();
+}
+
+// presenza di una riga del lenzuolo (sede o rinforzo esterno): R conta come
+// presenza, le altre causali no, cella vuota = presente se non e' il giorno di RP
+function presentePersona(s, p, t, cmap, extIds) {
+  const c = cmap[cellKey(p.id, t.date)] || "";
+  if (c === "R") return true;
+  if (c !== "") return false;
+  const rp = extIds.has(p.id) ? (p.rp || "") : rpEffettivo(s, p.id, t.date);
+  return rp !== t.slot;
+}
+// presenza in SEDE: come sopra ma chi e' in rinforzo (R) lavora altrove
+function presenteSedePersona(s, p, t, cmap, extIds) {
+  const c = cmap[cellKey(p.id, t.date)] || "";
+  if (c !== "") return false;
+  const rp = extIds.has(p.id) ? (p.rp || "") : rpEffettivo(s, p.id, t.date);
+  return rp !== t.slot;
 }
 
 function ordinaPersone(arr) {
@@ -343,6 +362,70 @@ function apriCancellaPersona() {
   };
 }
 
+// gestione del personale di rinforzo esterno (pagina Presenze)
+function apriRinforzi() {
+  const esterni = store.rinforziAttivi();
+  $("#form-persona").innerHTML = `
+    <h3>Aggiungi personale di rinforzo</h3>
+    <p class="aiuto">Queste persone non fanno parte della sede: la loro riga viene aggiunta in fondo al lenzuolo,
+    sotto il personale di base (con una divisione spessa). Non compaiono nell'anagrafica della pagina principale.</p>
+    <div class="canc-lista">
+      ${esterni.length ? esterni.map(p =>
+        `<label class="canc-riga">▸ ${p.cognome} ${p.nome} (RP ${p.rp || "-"})</label>`).join("")
+        : `<p class="aiuto">Nessun rinforzo inserito.</p>`}
+    </div>
+    <div class="griglia-form">
+      <label>Cognome<input name="ext-cognome"></label>
+      <label>Nome<input name="ext-nome"></label>
+      <label>RP (salto turno)<select name="ext-rp">${SLOT.map(a => `<option ${a === "A1" ? "selected" : ""}>${a}</option>`).join("")}</select></label>
+    </div>
+    <div class="azioni-form">
+      <button id="ext-add" class="verde">Aggiungi</button>
+      <button id="fp-annulla">Chiudi</button>
+    </div>`;
+  $("#modale").style.display = "flex";
+  $("#fp-annulla").onclick = chiudiModale;
+  $("#ext-add").onclick = () => {
+    const f = $("#form-persona");
+    const cognome = f.querySelector('[name="ext-cognome"]').value.trim();
+    const nome = f.querySelector('[name="ext-nome"]').value.trim();
+    if (!cognome || !nome) { alert("Cognome e nome sono obbligatori."); return; }
+    store.addRinforzo({ cognome, nome, rp: f.querySelector('[name="ext-rp"]').value });
+    chiudiModale();
+    renderPresenze();
+    alert(`Aggiunto ${cognome} ${nome} ai rinforzi.`);
+  };
+}
+
+function apriRinforziElimina() {
+  const esterni = store.rinforziAttivi();
+  $("#form-persona").innerHTML = `
+    <h3>Elimina personale di rinforzo</h3>
+    <p class="aiuto">Rimuove i rinforzi selezionati dal lenzuolo (le loro causali restano in archivio).</p>
+    <div class="canc-lista">
+      ${esterni.length ? esterni.map(p =>
+        `<label class="canc-riga"><input type="checkbox" value="${p.id}"> ▸ ${p.cognome} ${p.nome} (RP ${p.rp || "-"})</label>`).join("")
+        : `<p class="aiuto">Nessun rinforzo inserito.</p>`}
+    </div>
+    <div class="azioni-form">
+      <button id="ext-del" class="distruttivo">Elimina i selezionati</button>
+      <button id="fp-annulla">Chiudi</button>
+    </div>`;
+  $("#modale").style.display = "flex";
+  $("#fp-annulla").onclick = chiudiModale;
+  if (esterni.length) $("#ext-del").onclick = () => {
+    const sel = [...$("#form-persona").querySelectorAll(".canc-lista input:checked")].map(b => b.value);
+    if (!sel.length) { alert("Nessun rinforzo selezionato: metti una spunta accanto al nominativo da eliminare."); return; }
+    const nomi = sel.map(id => { const p = esterni.find(x => x.id === id); return p ? `${p.cognome} ${p.nome}` : ""; }).filter(Boolean);
+    if (confirm(`Confermi l'eliminazione di ${nomi.join(", ")}?`)) {
+      for (const id of sel) store.deleteRinforzo(id);
+      chiudiModale();
+      renderPresenze();
+      alert(`Eliminat${sel.length === 1 ? "o 1 rinforzo" : "i " + sel.length + " rinforzi"}.`);
+    }
+  };
+}
+
 function apriCambioRp() {
   const s = store.getState();
   const persone = ordinaPersone(s.personale.filter(p => !p.eliminato));
@@ -475,10 +558,28 @@ function esportaExcel() {
     riga.push(totL, totLE, totR);
     righe.push(riga);
   }
+  // personale di rinforzo esterno, in coda con riga divisoria
+  const esterni = store.rinforziAttivi();
+  const extIds = new Set(esterni.map(e => e.id));
+  const tutti = [...personeVisibili, ...esterni];
+  if (esterni.length) righe.push(["--- Personale di rinforzo ---"]);
+  for (const p of esterni) {
+    const riga = [`${p.cognome} ${p.nome}`, "", ""];
+    for (const g of mesi) {
+      riga.push(p.rp || "");
+      for (const t of g.turni) {
+        let v = cmap[cellKey(p.id, t.date)] || "";
+        if (!v && p.rp && t.slot === p.rp) v = "RP";
+        riga.push(v === "RP" ? "RP" : v);
+      }
+    }
+    riga.push("", "", "");
+    righe.push(riga);
+  }
   // righe di conteggio: solo le due previste per Portogruaro
   const ctr = [
-    ["PERSONALE IN TURNO", (p, t) => presente(s, p, t, cmap)],
-    ["AUTISTI 3°/4° IN SEDE", (p, t) => (p.autista === "3°" || p.autista === "4°") && presenteSede(s, p, t, cmap)],
+    ["PERSONALE IN TURNO", (p, t) => presentePersona(s, p, t, cmap, extIds)],
+    ["AUTISTI 3°/4° IN SEDE", (p, t) => (p.autista === "3°" || p.autista === "4°") && presenteSedePersona(s, p, t, cmap, extIds)],
   ];
   for (const [lbl, fn] of ctr) {
     const riga = [lbl, "", ""];
@@ -486,7 +587,7 @@ function esportaExcel() {
       riga.push("");
       for (const t of g.turni) {
         let n = 0;
-        for (const p of personeVisibili) if (attivoIn(p, t.date) && fn(p, t)) n++;
+        for (const p of tutti) if (attivoIn(p, t.date) && fn(p, t)) n++;
         riga.push(n);
       }
     }
@@ -542,6 +643,10 @@ function renderPresenze() {
     const attivoOra = attivoIn(p, todayIso());
     return soloAttivi ? (maiAttivo && attivoOra) : maiAttivo;
   }));
+  // personale di rinforzo esterno: righe sotto il personale di sede
+  const esterni = store.rinforziAttivi();
+  const extIds = new Set(esterni.map(e => e.id));
+  const tutti = [...persone, ...esterni];
 
   // gruppi mensili
   const mesi = [];
@@ -593,17 +698,36 @@ function renderPresenze() {
     }).join("");
     html += "</tr>";
   }
+  // righe dei rinforzi esterni, sotto il personale di sede (divisione spessa)
+  esterni.forEach((p, i) => {
+    html += `<tr class="${i === 0 && persone.length ? "rinforzo-sep" : ""}">`;
+    html += `<td class="stick1 nome">▸ ${p.cognome} ${p.nome}</td>`;
+    html += `<td class="stick2"></td><td class="stick3"></td>`;
+    for (const g of mesi) {
+      html += `<td class="rpmese" title="RP del rinforzo">${p.rp || ""}</td>`;
+      for (const t of g.turni) {
+        let v = cmap[cellKey(p.id, t.date)] || "";
+        if (!v && p.rp && t.slot === p.rp) v = "RP";
+        html += `<td class="cella v-${v} col${t.slot}" data-cella="${p.id}|${t.date}" title="${t.date} ${t.phase} ${t.slot}">${v === "RP" ? "RP" : v}</td>`;
+      }
+    }
+    html += `<td class="tot" colspan="3"></td></tr>`;
+  });
   // righe di conteggio in basso: solo PERSONALE IN TURNO e AUTISTI 3°/4° in sede
   html += `<tr class="effettivi"><td class="stick1" colspan="3">PERSONALE IN TURNO</td>`;
   for (const g of mesi) {
     html += `<td class="rpmese"></td>`;
-    for (const t of g.turni) html += `<td class="num">${effettiviTurno(s, persone, t, cmap)}</td>`;
+    for (const t of g.turni) {
+      let n = 0;
+      for (const p of tutti) if (attivoIn(p, t.date) && presentePersona(s, p, t, cmap, extIds)) n++;
+      html += `<td class="num">${n}</td>`;
+    }
   }
   html += `<td class="tot" colspan="3"></td></tr>`;
   const righeConteggio = [
     { etichetta: "AUTISTI 3°/4° IN SEDE",
-      filtro: (p, t) => (p.autista === "3°" || p.autista === "4°") && presenteSede(s, p, t, cmap),
-      // soglia da definire col committente: con null nessun allarme rosso
+      filtro: (p, t) => (p.autista === "3°" || p.autista === "4°") && presenteSedePersona(s, p, t, cmap, extIds),
+      // soglia decisa col committente (minori di 2 -> rosso + banner)
       critico: (n) => SOGLIA_AUTISTI_MIN != null && n < SOGLIA_AUTISTI_MIN,
       motivo: `autisti 3°/4° in sede sotto ${SOGLIA_AUTISTI_MIN}` },
   ];
@@ -614,7 +738,7 @@ function renderPresenze() {
       html += `<td class="rpmese"></td>`;
       for (const t of g.turni) {
         let n = 0, personeTurno = 0;
-        for (const p of persone) {
+        for (const p of tutti) {
           if (!attivoIn(p, t.date)) continue;
           personeTurno++;
           if (riga.filtro(p, t)) n++;

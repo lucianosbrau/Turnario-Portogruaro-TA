@@ -1,7 +1,7 @@
 // Configurazione dell'applicazione.
 // Le due costanti APP_VERSION e la CACHE in sw.js vanno aggiornate insieme
 // a ogni modifica importante (il collaudo statico verifica la coppia).
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = "1.1.0";
 
 // Anno di default al primo avvio (cambiabile in alta pagina e memorizzato).
 // PROVVISORIO: da confermare col committente (a Mestre e' 2027).
@@ -15,19 +15,19 @@ export const ANCHOR_PHASE = "D";
 
 // Causali disponibili nelle celle del lenzuolo.
 // "RP" non viene digitata: la app la calcola dal salto turno.
-// Elenco Portogruaro in ipotesi: L, R, RP. "Mis" e' da confermare col
-// committente: quando decisa, riattivarla aggiungendo la voce qui.
+// Elenco Portogruaro deciso col committente: L, Mis, R, RP.
 // Nessuna causale SO: la Sala Operativa non esiste in questa versione.
 export const CAUSALI = {
   L:   { label: "Licenza",              colore: "#2e7d32" },
+  Mis: { label: "Missione",             colore: "#1565c0" },
   R:   { label: "Rinforzo",             colore: "#00838f" },
   RP:  { label: "Riposo (salto turno)", colore: "#694100" },
 };
 
 // Soglia di allarme della riga "AUTISTI 3°/4° IN SEDE" a fondo lenzuolo:
 // sotto il valore la cella diventa rossa e scatta il banner delle criticita'.
-// null = soglia non ancora decisa col committente: nessun allarme rosso.
-export const SOGLIA_AUTISTI_MIN = null;
+// Deciso col committente: allarme quando gli autisti presenti sono minori di 2.
+export const SOGLIA_AUTISTI_MIN = 2;
 
 // Promemoria copia di sicurezza: se l'ultimo backup JSON e' piu' vecchio di
 // queste settimane, la pagina principale lo segnala. N da confermare col committente.

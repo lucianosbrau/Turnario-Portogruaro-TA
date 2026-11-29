@@ -1,7 +1,8 @@
-// Conteggi in basso del lenzuolo e soglia autisti (colorazione + banner).
-// Due scenari: (A) soglia a null (default, da definire col committente) ->
-// nessun rosso e nessun banner; (B) soglia a 5 (bundle variante SOGLIA_BUNDLE)
-// -> cella rossa sotto 5 e banner unico/databile/chiudibile dopo una causale.
+// Conteggi in basso del lenzuolo, soglia autisti e banner criticita'.
+// Scenario A (bundle reale, SOGLIA_AUTISTI_MIN = 2): cella rossa sotto 2,
+// banner unico/databile/chiudibile dopo una causale; controllo su un giorno
+// con 4 autisti (non rosso). Poi ajout/elimina personale di rinforzo.
+// Scenario B (bundle variante SOGLIA_BUNDLE, soglia 5): stesso ramo con 5.
 const fs = require('fs');
 const path = require('path');
 const REPO = process.env.TURNARIO_REPO || path.resolve(__dirname, "..");
@@ -10,12 +11,13 @@ const { JSDOM } = require('jsdom');
 let failures = [];
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) failures.push(m); };
 
-// 5 persone: 4 con RP A1 e una con RP A2, tutte autisti 3°; 2027-03-04 e' D A1
+// 5 persone: 4 con RP A1 e una con RP A2, tutte autisti 3°.
+// 2027-03-04 e' D A1 (q1 in L, q2-q4 in RP, q5 in turno); 2027-07-14 e' D A2.
 const persona = (id, rp) => ({ id, cognome: 'P' + id, nome: 'X', grado: 'CS', rp, capoTurno: 'No', dal: null, al: null, autista: '3°', spec: {} });
 const stato = () => JSON.stringify({
   personale: [persona('q1','A1'), persona('q2','A1'), persona('q3','A1'), persona('q4','A1'), persona('q5','A2')],
   causali: { 2027: [{ p: 'q1', d: '2027-03-04', c: 'L' }] },
-  rpStorico: [], exceptions: [], settings: { anno: 2027 },
+  rpStorico: [], exceptions: [], rinforzi: [], settings: { anno: 2027 },
 });
 
 function avvia(bundle) {
@@ -30,55 +32,97 @@ function avvia(bundle) {
 }
 
 function leggiRighe(doc) {
-  const righe = [...doc.querySelectorAll("#lenzuolo tr")];
-  const riga = (nome) => righe.find(r => r.textContent.includes(nome));
-  const celleData = [...doc.querySelectorAll("#lenzuolo [data-cella]")].filter(c => c.dataset.cella.endsWith('|2027-03-04'));
-  const idxCol = celleData.find(c => c.dataset.cella.startsWith('q1')) ? celleData.find(c => c.dataset.cella.startsWith('q1')).cellIndex : -1;
-  const valoreInData = (nomeRiga) => {
+  // rilegge il DOM dal vivo a ogni chiamata (il lenzuolo viene re-renderizzato)
+  const riga = (nome) => [...doc.querySelectorAll("#lenzuolo tr")].find(r => r.textContent.includes(nome));
+  const colData = (data) => {
+    const c = [...doc.querySelectorAll("#lenzuolo [data-cella]")].find(x => x.dataset.cella === 'q1|' + data);
+    return c ? c.cellIndex : -1;
+  };
+  const valoreInData = (nomeRiga, data) => {
     const r = riga(nomeRiga);
-    if (!r || idxCol < 0) return null;
-    const td = r.children[idxCol - 2];
+    const idx = colData(data);
+    if (!r || idx < 0) return null;
+    const td = r.children[idx - 2];
     return td ? { txt: td.textContent.trim(), cls: td.className } : null;
   };
-  return { righe, riga, idxCol, valoreInData };
+  return { riga, colData, valoreInData };
 }
 
 (async () => {
-  /* ---------- scenario A: SOGLIA_AUTISTI_MIN = null (bundle normale) ---------- */
+  /* ---------- scenario A: SOGLIA_AUTISTI_MIN = 2 (bundle reale) ---------- */
   {
     const window = avvia(process.env.APP_BUNDLE || '/tmp/turnario-pg-app-bundle.js');
     const doc = window.document;
     await new Promise(r => setTimeout(r, 200));
     doc.querySelector("#btn-presenze").click();
     await new Promise(r => setTimeout(r, 200));
-    const { riga, idxCol, valoreInData } = leggiRighe(doc);
-    ok(idxCol >= 0, "(A0) trovata la colonna del turno 04/03/2027 (D A1)");
+    const { riga, valoreInData } = leggiRighe(doc);
 
-    // 04/03/2027 e' A1: q1 in L (assente), q2-q4 in RP, q5 (A2) in turno
-    const pt = valoreInData("PERSONALE IN TURNO");
+    // 04/03/2027 (D A1): q1 in L, q2-q4 in RP, q5 (A2) in turno
+    const pt = valoreInData("PERSONALE IN TURNO", '2027-03-04');
     ok(pt && Number(pt.txt) === 1, "(A1) PERSONALE IN TURNO 04/03 = 1 (solo q5), trovato " + (pt && pt.txt));
-    const aut = valoreInData("AUTISTI 3°/4° IN SEDE");
-    ok(aut && Number(aut.txt) === 1, "(A2) AUTISTI 3°/4° IN SEDE 04/03 = 1 (solo q5), trovato " + (aut && aut.txt));
-    ok(aut && !aut.cls.includes("critico"), "(A3) con soglia null la cella AUTISTI NON e' rossa");
-    ok(!doc.querySelector("#lenzuolo .num.critico"), "(A4) nessuna cella critica nel lenzuolo con soglia null");
+    const aut = valoreInData("AUTISTI 3°/4° IN SEDE", '2027-03-04');
+    ok(aut && Number(aut.txt) === 1, "(A2) AUTISTI 3°/4° IN SEDE 04/03 = 1, trovato " + (aut && aut.txt));
+    ok(aut && aut.cls.includes("critico"), "(A3) 1 < 2: cella AUTISTI ROSSA (soglia 2)");
+
+    // 14/07/2027 (D A2): q5 in RP, q1-q4 in turno -> 4 autisti, sopra soglia
+    const aut2 = valoreInData("AUTISTI 3°/4° IN SEDE", '2027-07-14');
+    ok(aut2 && Number(aut2.txt) === 4, "(A4) AUTISTI 14/07 = 4, trovato " + (aut2 && aut2.txt));
+    ok(aut2 && !aut2.cls.includes("critico"), "(A5) 4 >= 2: cella NON rossa");
 
     // le vecchie righe di conteggio di Mestre NON ci sono piu'
     for (const vietata of ["PERSONALE MESTRE", "ASSENZE TOTALI", "LICENZE", "IN RP", "CAPI", "SO115", "AS presenti", "AG presenti"]) {
-      ok(!riga(vietata), "(A5) riga rimossa: " + vietata);
+      ok(!riga(vietata), "(A6) riga rimossa: " + vietata);
     }
-    // restano le colonne TOT per persona L / L estive / R
-    ok(!!doc.querySelector("#lenzuolo th.estive"), "(A6) colonne TOT L / L estive / R presenti");
+    ok(!!doc.querySelector("#lenzuolo th.estive"), "(A7) colonne TOT L / L estive / R presenti");
 
-    // banner: anche inserendo una causale, con soglia null non appare mai
+    // menu causale: Mis presente, SO assente
     const cella = [...doc.querySelectorAll("#lenzuolo [data-cella]")].find(c => c.dataset.cella === 'q2|2027-03-04');
     cella.click();
+    const bottoni = [...doc.querySelectorAll(".menu-causale button")].map(b => b.dataset.c);
+    ok(bottoni.includes('L') && bottoni.includes('Mis') && bottoni.includes('R'), "(A8) menu con L, Mis, R");
+    ok(!bottoni.includes('SO') && !bottoni.includes('RP'), "(A8b) menu senza SO e RP");
+
+    // prima dell'inserimento di una causale il banner NON appare
+    let banner = doc.querySelector("#avviso-criticita");
+    ok(banner && banner.style.display === "none", "(A9) banner nascosto prima di inserire una causale");
+
+    // inserisco L su q2 in quel giorno: banner unico con data e motivo
     const bottoneL = [...doc.querySelectorAll(".menu-causale button")].find(b => b.dataset.c === 'L');
-    ok(!!bottoneL, "(A7) menu causale con opzione L");
-    ok(!([...doc.querySelectorAll(".menu-causale button")].some(b => b.dataset.c === 'SO')), "(A7b) menu causale SENZA opzione SO");
     if (bottoneL) bottoneL.click();
     await new Promise(r => setTimeout(r, 100));
-    const banner = doc.querySelector("#avviso-criticita");
-    ok(banner && banner.style.display === "none", "(A8) con soglia null il banner resta nascosto anche dopo una causale");
+    banner = doc.querySelector("#avviso-criticita");
+    ok(banner && banner.style.display === "flex", "(A10) banner visibile dopo la causale");
+    ok(banner && banner.textContent.includes("autisti 3°/4° in sede sotto 2"), "(A10b) motivo: soglia 2");
+    ok(banner && banner.textContent.includes("04/03/2027"), "(A10c) data nel banner");
+    ok(doc.querySelectorAll("#avviso-criticita").length === 1, "(A10d) un solo banner");
+    doc.querySelector("#avviso-chiudi").click();
+    ok(banner.style.display === "none", "(A11) banner chiuso con la X");
+
+    // personale di rinforzo: ajout dal pulsante in basso, riga sotto la sede
+    doc.querySelector("#btn-rinforzo").click();
+    await new Promise(r => setTimeout(r, 50));
+    doc.querySelector('[name="ext-cognome"]').value = 'ESTERNO';
+    doc.querySelector('[name="ext-nome"]').value = 'Z';
+    doc.querySelector('[name="ext-rp"]').value = 'A4';
+    doc.querySelector("#ext-add").click();
+    await new Promise(r => setTimeout(r, 100));
+    const sep = doc.querySelector("#lenzuolo tr.rinforzo-sep");
+    ok(!!sep && sep.textContent.includes("ESTERNO Z"), "(A12) riga rinforzo sotto il personale di sede (classe rinforzo-sep)");
+    const extId = (JSON.parse(window.localStorage.getItem('turnario-pg-v1')).rinforzi[0] || {}).id;
+    ok(!!doc.querySelector(`#lenzuolo [data-cella="${extId}|2027-03-04"]`), "(A12b) celle del rinforzo cliccabili");
+    const pt2 = valoreInData("PERSONALE IN TURNO", '2027-07-14');
+    ok(pt2 && Number(pt2.txt) === 5, "(A13) il rinforzo conta in PERSONALE IN TURNO (14/07 = 5), trovato " + (pt2 && pt2.txt));
+
+    // eliminazione del rinforzo
+    doc.querySelector("#btn-rinforzo-elimina").click();
+    await new Promise(r => setTimeout(r, 50));
+    const box = [...doc.querySelectorAll('#form-persona input[type="checkbox"]')].find(b => b.value === extId);
+    ok(!!box, "(A14) rinforzo nell'elenco eliminabili");
+    box.checked = true;
+    doc.querySelector("#ext-del").click();
+    await new Promise(r => setTimeout(r, 100));
+    ok(!doc.querySelector("#lenzuolo tr.rinforzo-sep"), "(A15) riga rinforzo rimossa dopo l'eliminazione");
   }
 
   /* ---------- scenario B: SOGLIA_AUTISTI_MIN = 5 (bundle variante) ---------- */
@@ -88,32 +132,21 @@ function leggiRighe(doc) {
     await new Promise(r => setTimeout(r, 200));
     doc.querySelector("#btn-presenze").click();
     await new Promise(r => setTimeout(r, 200));
-    const { idxCol, valoreInData } = leggiRighe(doc);
-    ok(idxCol >= 0, "(B0) trovata la colonna del turno 04/03/2027");
+    const { valoreInData } = leggiRighe(doc);
 
-    const aut = valoreInData("AUTISTI 3°/4° IN SEDE");
-    ok(aut && Number(aut.txt) === 1, "(B1) AUTISTI 3°/4° IN SEDE 04/03 = 1, trovato " + (aut && aut.txt));
-    ok(aut && aut.cls.includes("critico"), "(B2) 1 < 5: cella AUTISTI ROSSA (critico)");
+    const aut = valoreInData("AUTISTI 3°/4° IN SEDE", '2027-03-04');
+    ok(aut && Number(aut.txt) === 1 && aut.cls.includes("critico"), "(B1) 1 < 5: cella AUTISTI ROSSA (soglia 5)");
+    const aut2 = valoreInData("AUTISTI 3°/4° IN SEDE", '2027-07-14');
+    ok(aut2 && Number(aut2.txt) === 4 && aut2.cls.includes("critico"), "(B2) 4 < 5: rosso anche con 4 autisti (soglia 5)");
 
-    // prima dell'inserimento di una causale il banner NON appare (regola Mestre)
-    let banner = doc.querySelector("#avviso-criticita");
-    ok(banner && banner.style.display === "none", "(B3) banner nascosto prima di inserire una causale");
-
-    // inserisco una causale su q2 in quel giorno: il banner appare, unico, con data e motivo
     const cella = [...doc.querySelectorAll("#lenzuolo [data-cella]")].find(c => c.dataset.cella === 'q2|2027-03-04');
     cella.click();
     const bottoneL = [...doc.querySelectorAll(".menu-causale button")].find(b => b.dataset.c === 'L');
     if (bottoneL) bottoneL.click();
     await new Promise(r => setTimeout(r, 100));
-    banner = doc.querySelector("#avviso-criticita");
-    ok(banner && banner.style.display === "flex", "(B4) banner criticita' visibile dopo l'inserimento della causale");
-    ok(banner && banner.textContent.includes("autisti 3°/4° in sede sotto 5"), "(B4b) il banner indica il motivo (soglia autisti)");
-    ok(banner && banner.textContent.includes("04/03/2027"), "(B4c) il banner indica la data");
-    ok(doc.querySelectorAll("#avviso-criticita").length === 1, "(B4d) un solo banner (elenco unico)");
-
-    // chiudibile con la X
-    doc.querySelector("#avviso-chiudi").click();
-    ok(banner.style.display === "none", "(B5) banner chiuso con la X");
+    const banner = doc.querySelector("#avviso-criticita");
+    ok(banner && banner.style.display === "flex" && banner.textContent.includes("sotto 5"), "(B3) banner con motivo 'sotto 5'");
+    ok(banner && banner.textContent.includes("04/03/2027") && banner.textContent.includes("14/07/2027"), "(B4) banner con entrambe le date critiche");
   }
 
   console.log(failures.length ? "\nFAILED: " + failures.length : "\nALL OK");

@@ -4,7 +4,25 @@ Documento operativo per chiunque riprenda lo sviluppo dell'app. Contiene le
 decisioni prese, i punti aperti col committente, l'architettura e le convenzioni
 di rilascio. Aggiornarlo a ogni modifica importante.
 
-Ultima versione pubblicata: **1.0.0**.
+Ultima versione pubblicata: **1.0.0**. In PR #1 (da mergeare): **1.1.0**.
+
+## Verbale di release 1.1.0 (in PR #1)
+
+- **Cosa**: decisioni del committente applicate — causale **Mis** (missione)
+  riaggiunta a `CAUSALI` + legenda; **soglia allarme autisti = 2**
+  (`SOGLIA_AUTISTI_MIN = 2`, rosso sotto 2 + banner); **personale di rinforzo
+  nella pagina Presenze** (pulsante in basso "Aggiungi personale di rinforzo" →
+  scheda cognome/nome/RP → riga sotto il personale di sede con divisione spessa;
+  pulsante "Elimina personale di rinforzo"; i rinforzi contano in PERSONALE IN
+  TURNO e nell'export Excel, non in AUTISTI). La spunta "Solo personale in
+  servizio oggi" della landing era già presente e resta verificata dai test.
+  I nomi reali del personale restano FUORI dal repo (pubblico): seed fittizio,
+  elenco reale importato solo nel browser del PC via backup JSON.
+- **Versione**: `APP_VERSION = "1.1.0"` + `CACHE = "turnario-pg-v1.1.0"` (coppia
+  verificata dal collaudo statico).
+- **Come verificato**: `sh test/run.sh` → `TUTTE LE SUITE PASSATE` (117 PASS,
+  exit 0), incluidos i nuovi controlli su soglia 2 (rosso sotto 2, non rosso a
+  4), banner "sotto 2", menu con Mis e senza SO, ajout/elimina rinforzo.
 
 ## Verbale di release 1.0.0 (ossatura iniziale)
 
@@ -36,18 +54,29 @@ Ultima versione pubblicata: **1.0.0**.
   "non più in servizio". La cancellazione resta disponibile ma reversibile e
   NON e' la procedura standard (lo dice anche la finestra "Cancella personale").
 - Conseguenza: con ~7 persone la soglia dell'allarme **AUTISTI 3°/4° in sede**
-  va ricalibrata (a Mestre era "<5 rosso", qui sarebbe quasi sempre rosso):
-  resta `SOGLIA_AUTISTI_MIN = null` finché il committente non decide il numero.
+  va ricalibrata (a Mestre era "<5 rosso", qui sarebbe quasi sempre rosso).
+- **Causale Mis (Missione): SÌ** — riaggiunta in `CAUSALI` (legenda e menu lenzuolo).
+- **Allarme autisti: rosso quando presenti minori di 2** — `SOGLIA_AUTISTI_MIN = 2`.
+- **Personale di rinforzo nella pagina Presenze**: pulsante in basso "Aggiungi
+  personale di rinforzo" → scheda con cognome/nome/RP → riga aggiunta sotto il
+  personale di sede (divisione spessa, prefisso ▸); pulsante "Elimina personale
+  di rinforzo" per rimuoverli. I rinforzi contano in PERSONALE IN TURNO, non in
+  AUTISTI (non hanno grado autista); export Excel in coda con riga divisoria.
+  Vivono in `state.rinforzi` (id `ext-...`), non in anagrafica.
+- **Spunta landing**: la pagina principale ha già "Solo personale in servizio
+  oggi" (`#solo-attivi-home`, spuntata di default) — verificata dai collaudi.
+- **Nomi reali del personale**: il repo e' pubblico, quindi i cognomi veri NON
+  vanno nel codice: il seed resta fittizio e l'elenco reale del committente
+  (7 nominativi) va importato SOLO nel browser del PC del turno via "Importa
+  backup" (JSON preparato a parte, mai committato).
 
 ## Punti APERTI da chiedere al committente (placeholder in `js/config.js`)
 
 1. **ANCORA** di calibrazione (data → fase/slot). Provvisoria: `2026-09-01 = D A3`
    (quella di Mestre, da riverificare contro il lenzuolo Excel di Portogruaro).
 2. **Anno di default**: provisorio `2027`.
-3. **Elenco CAUSALI**: ipotesi L, R, RP; **Mis da confermare** (riattivarla in
-   `CAUSALI` quando decisa).
-4. **SOGLIA_AUTISTI_MIN**: `null` = allarme disattivato; quando decisa, la riga
-   AUTISTI 3°/4° diventa rossa sotto soglia e scatta il banner.
+3. ~~Elenco CAUSALI~~ **deciso: L, Mis, R, RP**.
+4. ~~SOGLIA_AUTISTI_MIN~~ **decisa: 2** (rosso sotto 2, banner con data e motivo).
 5. **Elenco PERSONALE reale**: entra solo nel browser del PC del turno (mai nel
    repo); il seed resta fittizio.
 6. **Colonne L / L estive / R** per persona: tenute (prima ipotesi, costo zero).

@@ -58,7 +58,9 @@ ok(!/\bSO\s*:/.test(causaliBlock), "(4g) nessuna causale SO in CAUSALI");
 ok(!config.includes('"SO115"'), "(4h) SO115 rimossa dagli SPEC_FIELDS");
 ok(store.includes('"turnario-pg-v1"'), "(4i) chiave localStorage turnario-pg-v1 in store.js");
 ok(ui.includes("SOGLIA_AUTISTI_MIN"), "(4j) la riga AUTISTI usa la soglia di config.js");
-ok(/SOGLIA_AUTISTI_MIN\s*=\s*null/.test(config), "(4k) SOGLIA_AUTISTI_MIN = null (placeholder, da definire col committente)");
+ok(/SOGLIA_AUTISTI_MIN\s*=\s*2/.test(config), "(4k) SOGLIA_AUTISTI_MIN = 2 (deciso col committente)");
+ok(/\bMis\s*:/.test(causaliBlock), "(4l) causale Mis (missione) presente in CAUSALI");
+ok(html.includes('class="lg c-Mis"'), "(4m) legenda Mis nella pagina Presenze");
 
 // (5) menu causali di Presenze: solo le causali di CAUSALI meno RP (niente SO)
 const menu = /function menuCausale[\s\S]*?\nfunction /.exec(ui) || ["", ""];

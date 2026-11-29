@@ -27,6 +27,7 @@ function load() {
       migrAutista();
       state.__appVersion = APP_VERSION;
       if (!state.settings) { state.settings = { anno: ANNO_DEFAULT }; }
+      if (!Array.isArray(state.rinforzi)) state.rinforzi = [];
       // NON si usa save(): l'apertura dell'app non e' una modifica.
       saveLocal();
     } else {
@@ -55,8 +56,34 @@ function migrAutista() {
 function seedInit() {
   const s = JSON.parse(JSON.stringify(SEED));
   s.exceptions = s.exceptions || [];
+  s.rinforzi = s.rinforzi || [];
   s.settings = s.settings || { anno: ANNO_DEFAULT };
   return s;
+}
+
+// personale di rinforzo esterno: vive SOLO nella pagina Presenze (riga sotto
+// il personale di sede), non in anagrafica. Un solo PC: niente lapidi, la
+// cancellazione rimuove la voce.
+export function addRinforzo(dati) {
+  if (!Array.isArray(state.rinforzi)) state.rinforzi = [];
+  const p = {
+    id: "ext-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7),
+    cognome: dati.cognome, nome: dati.nome, rp: dati.rp || "",
+  };
+  state.rinforzi.push(p);
+  save();
+  return p;
+}
+
+export function deleteRinforzo(id) {
+  if (!Array.isArray(state.rinforzi)) return;
+  const i = state.rinforzi.findIndex(r => r.id === id);
+  if (i >= 0) state.rinforzi.splice(i, 1);
+  save();
+}
+
+export function rinforziAttivi() {
+  return (state.rinforzi || []).slice();
 }
 
 export function save() {
@@ -181,6 +208,7 @@ export function importJson(testo) {
   if (!s.settings) s.settings = { anno: ANNO_DEFAULT };
   if (!s.exceptions) s.exceptions = [];
   if (!s.rpStorico) s.rpStorico = [];
+  if (!Array.isArray(s.rinforzi)) s.rinforzi = [];
   const raw = localStorage.getItem(KEY);
   if (raw) archiviaSnapshot(raw);   // al sicuro prima di toccare
   state = s;

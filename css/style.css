@@ -274,6 +274,9 @@ button.verde:hover { box-shadow: 0 4px 14px rgba(31,157,85,.4); }
 #lenzuolo-so td.turni-mese { background: var(--grigio); font-weight: 700; }
 #lenzuolo-so tr.so-separatore td { border-top: 3px solid #8fa1ad; }
 
+/* personale di rinforzo: divisione spessa sopra la prima riga esterna */
+#lenzuolo tr.rinforzo-sep td, #lenzuolo-so tr.rinforzo-sep td { border-top: 3px solid #8fa1ad; }
+
 /* Sala Operativa: spazio sotto la tabella e righe più alte del 30% */
 #lenzuolo-so { margin-bottom: 18px; }
 #lenzuolo-so th, #lenzuolo-so td { padding-top: 4px; padding-bottom: 4px; }
