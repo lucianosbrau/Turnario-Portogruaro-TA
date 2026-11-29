@@ -4,7 +4,20 @@ Documento operativo per chiunque riprenda lo sviluppo dell'app. Contiene le
 decisioni prese, i punti aperti col committente, l'architettura e le convenzioni
 di rilascio. Aggiornarlo a ogni modifica importante.
 
-Ultima versione pubblicata: **1.0.0**. In PR #1 (da mergeare): **1.1.0**.
+Ultima versione pubblicata: **1.0.0**. In PR #1 (da mergeare): **1.2.0**.
+
+## Verbale di release 1.2.0 (in PR #1)
+
+- **Cosa**: (a) **avviso di inizio mese**: alla prima apertura di ogni mese la
+  home mostra un avviso che ricorda di esportare Excel (Presenze) e copia di
+  sicurezza JSON (marcato visto in `settings.avvisoMese`, un avviso per mese);
+  (b) **nomi reali nel seed**: i 7 nominativi del distaccamento (solo nome e
+  cognome) sono ora in `js/seed-data.js` — autorizzato esplicitamente dal
+  committente; nel repo non entra nessun altro dato personale.
+- **Versione**: `APP_VERSION = "1.2.0"` + `CACHE = "turnario-pg-v1.2.0"`.
+- **Come verificato**: `sh test/run.sh` → `TUTTE LE SUITE PASSATE` (121 PASS,
+  exit 0), inclusi i nuovi controlli su aviso mese (visibile al cambio mese,
+  nascosto se visto, cita Excel+JSON) e seed reale a 7 nominativi.
 
 ## Verbale di release 1.1.0 (in PR #1)
 
@@ -65,10 +78,13 @@ Ultima versione pubblicata: **1.0.0**. In PR #1 (da mergeare): **1.1.0**.
   Vivono in `state.rinforzi` (id `ext-...`), non in anagrafica.
 - **Spunta landing**: la pagina principale ha già "Solo personale in servizio
   oggi" (`#solo-attivi-home`, spuntata di default) — verificata dai collaudi.
-- **Nomi reali del personale**: il repo e' pubblico, quindi i cognomi veri NON
-  vanno nel codice: il seed resta fittizio e l'elenco reale del committente
-  (7 nominativi) va importato SOLO nel browser del PC del turno via "Importa
-  backup" (JSON preparato a parte, mai committato).
+- **Nomi reali nel repo**: il committente ha autorizzato nome e cognome in
+  `js/seed-data.js` (repo pubblico, ma solo anagrafica di base). NIENTE altro
+  dato personale nel repo. **Avviso mensile**: a ogni inizio mese l'app ricorda
+  di esportare Excel + JSON (protezione contro cache cancellata / PC cambiato:
+  senza backup esportato si riparte dal seed).
+- **Backup**: i dati vivono solo nel localStorage del browser del PC; l'unico
+  modo per non perdere nulla e' la copia di sicurezza JSON su disco/rete.
 
 ## Punti APERTI da chiedere al committente (placeholder in `js/config.js`)
 

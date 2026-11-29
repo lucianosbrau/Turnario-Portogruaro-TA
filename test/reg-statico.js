@@ -80,8 +80,10 @@ for (const m of html.matchAll(/src="(js\/[a-z-]+\.js)"/g)) {
 // (8) seed fittizio: niente dati reali del personale di Mestre nel repository
 const nomiVietati = ["PUPPA", "ZANIN", "SCALDELAI", "CAMPEDEL", "CERVELLATI", "GRANDELIS", "MUSIU", "CASAPINTA", "SEMENZATO", "FAVARO", "COLLESEI", "MION", "DE GENNARO", "MURATORE", "POLETTO", "PAOLONE", "CARROZZA", "CATARCI", "SANTANTONIO", "DE BARI", "BERARDI", "SIBILIA", "CAPUANO", "DE BELLIS", "STANTE", "BRANDOLI", "NIERO", "RIGHETTO"];
 const trovati = nomiVietati.filter(n => seed.includes(n) || html.includes(n) || ui.includes(n) || store.includes(n));
-ok(seed.includes("FITTIZIO"), "(8a) il seed e' marcato FITTIZIO");
-ok(trovati.length === 0, "(8b) nessun cognome reale di Mestre nel codice" + (trovati.length ? " — TROVATI: " + trovati.join(", ") : ""));
+// nomi reali di Portogruaro autorizzati dal committente (solo nome e cognome)
+const nSeed = (seed.match(/"cognome"/g) || []).length;
+ok(nSeed === 7 && seed.includes("Celegato") && seed.includes("Cavallo"), "(8a) seed con i 7 nominativi reali del distaccamento (autorizzato dal committente)");
+ok(trovati.length === 0, "(8b) nessun cognome di Mestre nel codice" + (trovati.length ? " — TROVATI: " + trovati.join(", ") : ""));
 
 // (9) titolo e nome app Portogruaro
 ok(html.includes("Portogruaro"), "(9) il titolo HTML e' Turnario TA — Portogruaro");

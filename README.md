@@ -45,11 +45,15 @@ esiste. Sito pubblicato: GitHub Pages da `main`.
   automaticamente (il logo ufficiale del Corpo non va committato in un repo
   pubblico).
 
-## Dati personali
+## Dati personali e backup
 
-Il repository è pubblico: nel codice, nei test e nelle PR non vanno mai dati
-reali del personale. Il seed in `js/seed-data.js` è fittizio. I dati veri
-vivono solo nel browser del PC del turno.
+Nel repository ci sono **solo nome e cognome** del personale (autorizzato dal
+committente per questo progetto): il seed in `js/seed-data.js`. Nessun altro
+dato personale nel codice, nei test o nelle PR. Tutti i dati di lavoro
+(causali, RP, impostazioni, rinforzi) vivono **solo nel browser del PC del
+turno**: se si cancella la cache del browser o si cambia PC l'app riparte dal
+seed — per non perdere nulla, esporta a ogni inizio mese (l'app lo ricorda con
+un avviso) e tieni il JSON di sicurezza su disco o cartella di rete.
 
 ## Collaudi
 

@@ -203,8 +203,8 @@ table.mini button { padding: 4px 10px; font-size: .78rem; }
 /* seconda riga di conteggio (senza rinforzi) */
 #lenzuolo tr.effettivi.mstre td, #lenzuolo-so tr.effettivi.mstre td{ background: #dff0e9; color: #0b4f3f; }
 
-/* ---------- promemoria copia di sicurezza ---------- */
-#promemoria-backup { color: #b3261e; font-weight: 700; }
+/* ---------- promemoria copia di sicurezza + avviso inizio mese ---------- */
+#promemoria-backup, #avviso-mese { color: #b3261e; font-weight: 700; }
 
 /* campi dei moduli (Cancella personale, Cambio RP) */
 .campo { display: grid; gap: 5px; font-size: .82rem; font-weight: 700; color: var(--scuro); margin: 12px 0; }

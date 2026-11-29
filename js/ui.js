@@ -70,8 +70,22 @@ export function init() {
     if (e.target.id === "modale") chiudiModale();   // clic sul fondo scuro chiude la scheda
   });
   window.addEventListener("hashchange", mostraPagina);
-  mostraPagina();
-  aggiornaPromemoriaBackup();
+  mostraPagina();   // renderHome() chiama gia' aggiornaPromemoriaBackup() e aggiornaAvvisoMese()
+}
+
+// avviso di inizio mese: alla prima apertura del mese ricorda di esportare
+// Excel (Presenze) e copia di sicurezza JSON (un click = file datato su disco)
+function aggiornaAvvisoMese() {
+  const el = $("#avviso-mese");
+  if (!el) return;
+  const s = store.getState();
+  const mese = todayIso().slice(0, 7);   // "AAAA-MM"
+  if (s.settings.avvisoMese === mese) { el.setAttribute("hidden", ""); return; }
+  const nomeMese = MESI[Number(mese.slice(5)) - 1] + " " + mese.slice(0, 4);
+  el.textContent = `È iniziato ${nomeMese}: esporta il foglio Excel (Presenze) e scarica la copia di sicurezza JSON — tienile fuori dal browser (su disco o cartella di rete), perché i dati dell'app vivono solo in questo browser.`;
+  el.removeAttribute("hidden");
+  s.settings.avvisoMese = mese;
+  store.saveLocal();
 }
 
 // promemoria: se l'ultima copia di sicurezza JSON e' vecchia, la home lo segnala
@@ -138,6 +152,7 @@ function renderHome() {
   tb.querySelectorAll("[data-stor]").forEach(b => b.addEventListener("click", () => apriStorico(b.dataset.stor)));
   $("#btn-nuova-persona").onclick = () => apriPersona(null);
   aggiornaPromemoriaBackup();
+  aggiornaAvvisoMese();
 }
 
 // presenza di una riga del lenzuolo (sede o rinforzo esterno): R conta come
