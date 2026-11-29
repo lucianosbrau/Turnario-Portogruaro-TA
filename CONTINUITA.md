@@ -56,7 +56,7 @@ Ultima versione pubblicata: **1.0.0**.
 ## Architettura e convenzioni (ereditate da Mestre, non negoziabili)
 
 - PWA statica pura: HTML/CSS/vanilla JS (moduli ES), nessuna libreria, nessuno
-  strumento di build nel repo (i bundle dei test vivent solo in /tmp).
+  strumento di build nel repo (i bundle dei test vivono solo in /tmp).
 - File: `js/config.js`, `js/engine.js`, `js/store.js` (localStorage, chiave
   `turnario-pg-v1`), `js/ui.js`, `js/main.js`, `js/seed-data.js`, `sw.js`,
   `index.html`, `css/style.css`, `manifest.webmanifest`.
@@ -89,13 +89,14 @@ Ultima versione pubblicata: **1.0.0**.
 
 ## Stato della consegna (sessione ossatura v1.0.0)
 
-- Ramo pushato: `vibe/ossatura-portogruaro-64970b` (commit iniziale dell'ossatura).
-  Il repo e' arrivato VUOTO: senza un branch `main` GitHub non permette di aprire
-  PR (base mancante), quindi la PR verra' aperta quando `main` esiste.
-- Collaudi: `sh test/run.sh` → `TUTTE LE SUITE PASSATE` (exit 0), TZ=Europe/Rome.
+- **Bootstrap di main ESEGUITO** (decisione committente, opzione 1, una tantum su
+  repo vuoto): `main` = commit `b257cea`, identico al ramo
+  `vibe/ossatura-portogruaro-64970b`. Da qui in poi solo PR su main.
+- Collaudi: `sh test/run.sh` → `TUTTE LE SUITE PASSATE` (110 PASS, exit 0),
+  TZ=Europe/Rome. CI "Collaudi automatici" VERDE sul push su main
+  (run 2026-11-29, conclusion success).
 - Da fare lato committente (le mutazioni API non sono permesse in questa sessione):
-  1. **Bootstrap di main** (repo vuoto) o merge della PR una volta aperto.
-  2. **Ruleset su main**, verifica via API che `enforcement = "active"` e
+  1. **Ruleset su main**, poi verifica via API che `enforcement = "active"` e
      `required_status_checks` non sia vuoto (non fidarsi dell'occhio):
      ```
      gh api -X POST repos/lucianosbrau/Turnario-Portogruaro-TA/rulesets --input - <<'JSON'
@@ -111,39 +112,7 @@ Ultima versione pubblicata: **1.0.0**.
      JSON
      gh api repos/lucianosbrau/Turnario-Portogruaro-TA/rulesets --jq '.[] | {name, enforcement}'
      ```
-  3. **GitHub Pages** da `main`, root:
-     ```
-     gh api -X POST repos/lucianosbrau/Turnario-Portogruaro-TA/pages \
-       -f source='{"branch":"main","path":"/"}'
-     gh api repos/lucianosbrau/Turnario-Portogruaro-TA/pages --jq '.html_url'
-     ```
-     poi verifica aprendo l'URL dal PC del turno.
-
-## Stato della consegna (sessione ossatura v1.0.0)
-
-- Ramo pushato: `vibe/ossatura-portogruaro-64970b` (commit iniziale dell'ossatura).
-  Il repo e' arrivato VUOTO: senza un branch `main` GitHub non permette di aprire
-  PR (base mancante), quindi la PR verra' aperta quando `main` esiste.
-- Collaudi: `sh test/run.sh` → `TUTTE LE SUITE PASSATE` (exit 0), TZ=Europe/Rome.
-- Da fare lato committente (le mutazioni API non sono permesse in questa sessione):
-  1. **Bootstrap di main** (repo vuoto) o merge della PR una volta aperto.
-  2. **Ruleset su main**, verifica via API che `enforcement = "active"` e
-     `required_status_checks` non sia vuoto (non fidarsi dell'occhio):
-     ```
-     gh api -X POST repos/lucianosbrau/Turnario-Portogruaro-TA/rulesets --input - <<'JSON'
-     {"name":"main","target":"branch","enforcement":"active",
-      "conditions":{"ref_name":"refs/heads/main"},
-      "rules":[
-        {"type":"deletion"},
-        {"type":"non_fast_forward"},
-        {"type":"pull_request","parameters":{"required_approving_review_count":0}},
-        {"type":"required_status_checks","parameters":{
-          "required_status_checks":[{"context":"collaudi"},{"context":"Collaudi automatici / collaudi"}],
-          "strict_required_status_checks_policy":false}}]}
-     JSON
-     gh api repos/lucianosbrau/Turnario-Portogruaro-TA/rulesets --jq '.[] | {name, enforcement}'
-     ```
-  3. **GitHub Pages** da `main`, root:
+  2. **GitHub Pages** da `main`, root:
      ```
      gh api -X POST repos/lucianosbrau/Turnario-Portogruaro-TA/pages \
        -f source='{"branch":"main","path":"/"}'
