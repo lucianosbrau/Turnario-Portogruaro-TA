@@ -142,16 +142,34 @@ export function mappaCausali(anno) {
   return m;
 }
 
+// ogni azione su una cella (messa / tolta) lascia traccia con data e ora:
+// serve per la "nota" che appare al passaggio del mouse sulla cella
+function logAzione(entry, codice, t) {
+  if (!Array.isArray(entry.log)) entry.log = [];
+  entry.log.push({ c: codice, t });
+  if (entry.log.length > 50) entry.log.splice(0, entry.log.length - 50);
+}
+
 export function setCausale(anno, personId, date, codice) {
   if (!state.causali) state.causali = {};
   if (!state.causali[anno]) state.causali[anno] = [];
   const arr = state.causali[anno];
   const i = arr.findIndex(x => x.p === personId && x.d === date);
-  // senza sincronizzazione non servono "lapidi": togliere una causale la rimuove
-  if (!codice) { if (i >= 0) arr.splice(i, 1); }
-  else if (i >= 0) arr[i].c = codice;
-  else arr.push({ p: personId, d: date, c: codice });
+  const t = Date.now();
+  // togliere una causale non cancella la voce: resta con c="" e il suo log
+  if (!codice) {
+    if (i >= 0) { arr[i].c = ""; logAzione(arr[i], "", t); }
+    else arr.push({ p: personId, d: date, c: "", log: [{ c: "", t }] });
+  } else if (i >= 0) { arr[i].c = codice; logAzione(arr[i], codice, t); }
+  else arr.push({ p: personId, d: date, c: codice, log: [{ c: codice, t }] });
   save();
+}
+
+// storico delle azioni su una cella: [{ c: codice|"", t: timestamp }]
+export function storicoCella(anno, personId, date) {
+  const arr = (state.causali && state.causali[anno]) || [];
+  const e = arr.find(x => x.p === personId && x.d === date);
+  return (e && e.log) || [];
 }
 
 // cambio RP definitivo con decorrenza -> chiude il precedente e ne apre uno nuovo

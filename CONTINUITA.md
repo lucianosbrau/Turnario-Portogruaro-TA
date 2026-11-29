@@ -4,7 +4,20 @@ Documento operativo per chiunque riprenda lo sviluppo dell'app. Contiene le
 decisioni prese, i punti aperti col committente, l'architettura e le convenzioni
 di rilascio. Aggiornarlo a ogni modifica importante.
 
-Ultima versione pubblicata: **1.0.0**. In PR #1 (da mergeare): **1.2.0**.
+Ultima versione pubblica: **1.0.0**. In PR #1 (da mergeare): **1.3.0**.
+
+## Verbale di release 1.3.0 (in PR #1)
+
+- **Nota cella allo hover**: ogni azione su una cella (causale messa / tolta)
+  viene registrata con data e ora nello storico della cella (`log` in
+  `state.causali`, max 50 voci); passando col mouse su una cella e fermandosi
+  ~0,5 s appare una finestra note con giorno/turno e il riepilogo delle azioni
+  (es. "29/11/2026 23:40 — messa L — Licenza", "… — tolto (cella vuota)").
+  Togliere una causale non cancella la voce: resta con `c=""` e il suo log.
+- **Versione**: `APP_VERSION = "1.3.0"` + `CACHE = "turnario-pg-v1.3.0"`.
+- **Come verificato**: `sh test/run.sh` → `TUTTE LE SUITE PASSATE` (125 PASS,
+  exit 0), inclusi i nuovi controlli sulla nota hover (messa + tolta con
+  data/ora, sparisce all'uscita del mouse).
 
 ## Verbale di release 1.2.0 (in PR #1)
 

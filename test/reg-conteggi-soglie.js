@@ -99,6 +99,28 @@ function leggiRighe(doc) {
     doc.querySelector("#avviso-chiudi").click();
     ok(banner.style.display === "none", "(A11) banner chiuso con la X");
 
+    // nota cella: hover dopo una pausa mostra lo storico azioni con data/ora
+    let cellaQ2 = [...doc.querySelectorAll("#lenzuolo [data-cella]")].find(c => c.dataset.cella === 'q2|2027-03-04');
+    cellaQ2.dispatchEvent(new window.MouseEvent("mouseenter", { bubbles: true }));
+    await new Promise(r => setTimeout(r, 700));
+    let nota = doc.querySelector(".nota-cella");
+    ok(nota && /messa L/.test(nota.textContent) && /\d{2}\/\d{2}\/\d{4}/.test(nota.textContent), "(A16) hover: nota con 'messa L' + data/ora");
+    ok(nota && nota.textContent.includes("04/03/2027"), "(A16b) la nota riporta il giorno della cella");
+    cellaQ2.dispatchEvent(new window.MouseEvent("mouseleave", { bubbles: true }));
+    ok(!doc.querySelector(".nota-cella"), "(A17) la nota sparisce all'uscita del mouse");
+    // tolgo la causale: resta traccia anche della rimozione
+    cellaQ2 = [...doc.querySelectorAll("#lenzuolo [data-cella]")].find(c => c.dataset.cella === 'q2|2027-03-04');
+    cellaQ2.click();
+    const btnVuoto = [...doc.querySelectorAll(".menu-causale button")].find(b => b.dataset.c === "");
+    if (btnVuoto) btnVuoto.click();
+    await new Promise(r => setTimeout(r, 100));
+    cellaQ2 = [...doc.querySelectorAll("#lenzuolo [data-cella]")].find(c => c.dataset.cella === 'q2|2027-03-04');
+    cellaQ2.dispatchEvent(new window.MouseEvent("mouseenter", { bubbles: true }));
+    await new Promise(r => setTimeout(r, 700));
+    nota = doc.querySelector(".nota-cella");
+    ok(nota && /messa L/.test(nota.textContent) && /tolto/.test(nota.textContent), "(A18) la nota mostra messa + rimozione (2 azioni con data/ora)");
+    cellaQ2.dispatchEvent(new window.MouseEvent("mouseleave", { bubbles: true }));
+
     // personale di rinforzo: ajout dal pulsante in basso, riga sotto la sede
     doc.querySelector("#btn-rinforzo").click();
     await new Promise(r => setTimeout(r, 50));

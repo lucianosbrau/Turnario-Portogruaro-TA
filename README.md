@@ -26,14 +26,17 @@ esiste. Sito pubblicato: GitHub Pages da `main`.
   - Tutto l'anno in orizzontale, 12 mesi in fila, nomi fissi a sinistra,
     intestazioni sticky, colonne colorate per salto turno (palette Excel).
   - Le celle RP (riposo) sono calcolate dal salto turno. Clicca una cella per
-    assegnare una causale: **L** (licenza), **R** (rinforzo). Elenco causali in
-    ipotesi — la causale Mis è da confermare col committente.
+    assegnare una causale: **L** (licenza), **Mis** (missione), **R** (rinforzo).
+    Ogni azione su una cella è registrata con data e ora: passando col mouse
+    sulla cella e fermandosi mezzo secondo appare la nota con il riepilogo
+    delle azioni fatte su quella cella.
   - La colonna RP di ogni mese cambia il salto turno di quella persona solo per
     quel mese (eccezione, non tocca l'archivio).
   - Righe di conteggio a fondo foglio: **PERSONALE IN TURNO** e **AUTISTI 3°/4°
-    IN SEDE**; sotto la soglia autisti (da definire col committente, per ora
-    disattivata) la cella diventa rossa e appare un unico banner con data e
-    motivo delle criticità future, chiudibile con la X.
+    IN SEDE**; con meno di 2 autisti presenti la cella diventa rossa e appare
+    un unico banner con data e motivo delle criticità future, chiudibile con la X.
+  - In basso: **Aggiungi personale di rinforzo** (riga sotto il personale di
+    sede) ed elimina rinforzo.
   - Colonne TOT per persona: L, L estive, R.
 - **Esporta**: Excel (foglio Presenze, file .xml SpreadsheetML) e backup JSON
   completo da usare con Importa. Un backup vuoto non sovrascrive mai un

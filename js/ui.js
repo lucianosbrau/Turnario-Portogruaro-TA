@@ -698,7 +698,7 @@ function renderPresenze() {
       html += `<td class="rpmese ${ex ? "eccezione" : ""}" data-eccez="${p.id}|${g.mese}" title="RP del mese — clicca per cambiarlo solo per questo mese">${rpMese}</td>`;
       for (const t of g.turni) {
         const v = valoreCella(s, p, t, cmap);
-        html += `<td class="cella v-${v} col${t.slot} ${attivoIn(p, t.date) ? "" : "gray"}" data-cella="${p.id}|${t.date}" title="${t.date} ${t.phase} ${t.slot}">${v === "RP" ? "RP" : v}</td>`;
+        html += `<td class="cella v-${v} col${t.slot} ${attivoIn(p, t.date) ? "" : "gray"}" data-cella="${p.id}|${t.date}" data-info="${t.date} ${t.phase} ${t.slot}">${v === "RP" ? "RP" : v}</td>`;
       }
     }
     const tot = {};
@@ -723,7 +723,7 @@ function renderPresenze() {
       for (const t of g.turni) {
         let v = cmap[cellKey(p.id, t.date)] || "";
         if (!v && p.rp && t.slot === p.rp) v = "RP";
-        html += `<td class="cella v-${v} col${t.slot}" data-cella="${p.id}|${t.date}" title="${t.date} ${t.phase} ${t.slot}">${v === "RP" ? "RP" : v}</td>`;
+        html += `<td class="cella v-${v} col${t.slot}" data-cella="${p.id}|${t.date}" data-info="${t.date} ${t.phase} ${t.slot}">${v === "RP" ? "RP" : v}</td>`;
       }
     }
     html += `<td class="tot" colspan="3"></td></tr>`;
@@ -777,6 +777,18 @@ function renderPresenze() {
     const [pid, date] = td.dataset.cella.split("|");
     menuCausale(td, pid, date);
   }));
+  // nota al passaggio del mouse (dopo una pausa): riepilogo delle azioni sulla cella
+  tb.querySelectorAll("[data-cella]").forEach(td => {
+    let timer = null;
+    td.addEventListener("mouseenter", () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => { timer = null; mostraNotaCella(td); }, 500);
+    });
+    td.addEventListener("mouseleave", () => {
+      if (timer) { clearTimeout(timer); timer = null; }
+      nascondiNotaCella();
+    });
+  });
   tb.querySelectorAll("[data-eccez]").forEach(td => td.addEventListener("click", () => {
     const [pid, mese] = td.dataset.eccez.split("|");
     menuEccezioneRp(td, pid, mese);
@@ -915,9 +927,35 @@ function chiudiMenu() {
   document.querySelectorAll(".menu-causale").forEach(m => m.remove());
 }
 
+// "finestra note" della cella: info giorno + storico azioni con data/ora
+function mostraNotaCella(td) {
+  nascondiNotaCella();
+  const [pid, date] = td.dataset.cella.split("|");
+  const log = store.storicoCella(anno(), pid, date);
+  const nota = document.createElement("div");
+  nota.className = "nota-cella";
+  const r = td.getBoundingClientRect();
+  nota.style.left = Math.min(r.left + window.scrollX, window.innerWidth - 340) + "px";
+  nota.style.top = (r.bottom + window.scrollY + 4) + "px";
+  const righe = log.length
+    ? log.slice().reverse().map(a => {
+        const quando = new Date(a.t).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+        const cosa = a.c === "" ? "tolto (cella vuota)" : `messa ${a.c}${CAUSALI[a.c] ? " — " + CAUSALI[a.c].label : ""}`;
+        return `<div class="nota-riga"><b>${quando}</b> — ${cosa}</div>`;
+      }).join("")
+    : `<div class="nota-riga">nessuna azione registrata</div>`;
+  nota.innerHTML = `<div class="menu-titolo">${isoToIt(date)} — ${td.dataset.info || ""}</div>${righe}`;
+  document.body.appendChild(nota);
+}
+
+function nascondiNotaCella() {
+  document.querySelectorAll(".nota-cella").forEach(n => n.remove());
+}
+
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".menu-causale") && !e.target.closest("[data-cella]") &&
       !e.target.closest("[data-eccez]") && !e.target.closest("[data-nome]")) chiudiMenu();
+  if (!e.target.closest(".nota-cella") && !e.target.closest("[data-cella]")) nascondiNotaCella();
 });
 
 // toggle "solo attivi"

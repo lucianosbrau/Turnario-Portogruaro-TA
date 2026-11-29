@@ -178,6 +178,14 @@ td.aut { text-align: center; }
 .menu-titolo { margin: 2px 8px 6px; font-size: .78rem; font-weight: 700; color: var(--scuro); text-transform: uppercase; letter-spacing: .04em; }
 button.ripristina { color: #b3261e; }
 
+/* ---------- nota cella (hover con riepilogo azioni) ---------- */
+.nota-cella {
+  position: absolute; z-index: 95; background: #fff; border: 1px solid var(--bordo);
+  border-radius: 12px; box-shadow: 0 8px 24px rgba(36,49,58,.22); padding: 8px 12px;
+  max-width: 340px; font-size: .8rem;
+}
+.nota-riga { padding: 2px 0; }
+
 /* ---------- modale ---------- */
 #modale { position: fixed; inset: 0; background: rgba(38,50,56,.55); display: none; align-items: center; justify-content: center; z-index: 100; }
 .modale-box {
