@@ -58,7 +58,9 @@ ok(!/\bSO\s*:/.test(causaliBlock), "(4g) nessuna causale SO in CAUSALI");
 ok(!config.includes('"SO115"'), "(4h) SO115 rimossa dagli SPEC_FIELDS");
 ok(store.includes('"turnario-pg-v1"'), "(4i) chiave localStorage turnario-pg-v1 in store.js");
 ok(ui.includes("SOGLIA_AUTISTI_MIN"), "(4j) la riga AUTISTI usa la soglia di config.js");
-ok(/SOGLIA_AUTISTI_MIN\s*=\s*null/.test(config), "(4k) SOGLIA_AUTISTI_MIN = null (placeholder, da definire col committente)");
+ok(/SOGLIA_AUTISTI_MIN\s*=\s*2/.test(config), "(4k) SOGLIA_AUTISTI_MIN = 2 (deciso col committente)");
+ok(/\bMis\s*:/.test(causaliBlock), "(4l) causale Mis (missione) presente in CAUSALI");
+ok(html.includes('class="lg c-Mis"'), "(4m) legenda Mis nella pagina Presenze");
 
 // (5) menu causali di Presenze: solo le causali di CAUSALI meno RP (niente SO)
 const menu = /function menuCausale[\s\S]*?\nfunction /.exec(ui) || ["", ""];
@@ -78,8 +80,10 @@ for (const m of html.matchAll(/src="(js\/[a-z-]+\.js)"/g)) {
 // (8) seed fittizio: niente dati reali del personale di Mestre nel repository
 const nomiVietati = ["PUPPA", "ZANIN", "SCALDELAI", "CAMPEDEL", "CERVELLATI", "GRANDELIS", "MUSIU", "CASAPINTA", "SEMENZATO", "FAVARO", "COLLESEI", "MION", "DE GENNARO", "MURATORE", "POLETTO", "PAOLONE", "CARROZZA", "CATARCI", "SANTANTONIO", "DE BARI", "BERARDI", "SIBILIA", "CAPUANO", "DE BELLIS", "STANTE", "BRANDOLI", "NIERO", "RIGHETTO"];
 const trovati = nomiVietati.filter(n => seed.includes(n) || html.includes(n) || ui.includes(n) || store.includes(n));
-ok(seed.includes("FITTIZIO"), "(8a) il seed e' marcato FITTIZIO");
-ok(trovati.length === 0, "(8b) nessun cognome reale di Mestre nel codice" + (trovati.length ? " — TROVATI: " + trovati.join(", ") : ""));
+// nomi reali di Portogruaro autorizzati dal committente (solo nome e cognome)
+const nSeed = (seed.match(/"cognome"/g) || []).length;
+ok(nSeed === 7 && seed.includes("Celegato") && seed.includes("Cavallo"), "(8a) seed con i 7 nominativi reali del distaccamento (autorizzato dal committente)");
+ok(trovati.length === 0, "(8b) nessun cognome di Mestre nel codice" + (trovati.length ? " — TROVATI: " + trovati.join(", ") : ""));
 
 // (9) titolo e nome app Portogruaro
 ok(html.includes("Portogruaro"), "(9) il titolo HTML e' Turnario TA — Portogruaro");

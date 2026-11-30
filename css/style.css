@@ -178,6 +178,14 @@ td.aut { text-align: center; }
 .menu-titolo { margin: 2px 8px 6px; font-size: .78rem; font-weight: 700; color: var(--scuro); text-transform: uppercase; letter-spacing: .04em; }
 button.ripristina { color: #b3261e; }
 
+/* ---------- nota cella (hover con riepilogo azioni) ---------- */
+.nota-cella {
+  position: absolute; z-index: 95; background: #fff; border: 1px solid var(--bordo);
+  border-radius: 12px; box-shadow: 0 8px 24px rgba(36,49,58,.22); padding: 8px 12px;
+  max-width: 340px; font-size: .8rem;
+}
+.nota-riga { padding: 2px 0; }
+
 /* ---------- modale ---------- */
 #modale { position: fixed; inset: 0; background: rgba(38,50,56,.55); display: none; align-items: center; justify-content: center; z-index: 100; }
 .modale-box {
@@ -203,8 +211,8 @@ table.mini button { padding: 4px 10px; font-size: .78rem; }
 /* seconda riga di conteggio (senza rinforzi) */
 #lenzuolo tr.effettivi.mstre td, #lenzuolo-so tr.effettivi.mstre td{ background: #dff0e9; color: #0b4f3f; }
 
-/* ---------- promemoria copia di sicurezza ---------- */
-#promemoria-backup { color: #b3261e; font-weight: 700; }
+/* ---------- promemoria copia di sicurezza + avviso inizio mese ---------- */
+#promemoria-backup, #avviso-mese { color: #b3261e; font-weight: 700; }
 
 /* campi dei moduli (Cancella personale, Cambio RP) */
 .campo { display: grid; gap: 5px; font-size: .82rem; font-weight: 700; color: var(--scuro); margin: 12px 0; }
@@ -273,6 +281,9 @@ button.verde:hover { box-shadow: 0 4px 14px rgba(31,157,85,.4); }
 /* sala operativa: riepilogo turni SO del mese e divisione personale esterno (v0.14.1) */
 #lenzuolo-so td.turni-mese { background: var(--grigio); font-weight: 700; }
 #lenzuolo-so tr.so-separatore td { border-top: 3px solid #8fa1ad; }
+
+/* personale di rinforzo: divisione spessa sopra la prima riga esterna */
+#lenzuolo tr.rinforzo-sep td, #lenzuolo-so tr.rinforzo-sep td { border-top: 3px solid #8fa1ad; }
 
 /* Sala Operativa: spazio sotto la tabella e righe più alte del 30% */
 #lenzuolo-so { margin-bottom: 18px; }

@@ -12,6 +12,12 @@ window.alert = () => {}; window.confirm = () => true; window.prompt = () => null
 let failures = [];
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) failures.push(m); };
 
+const MESI_TEST = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
+const _n = new Date();
+const MESE_CORRENTE = `${_n.getFullYear()}-${String(_n.getMonth() + 1).padStart(2, "0")}`;
+const _p = new Date(_n.getFullYear(), _n.getMonth() - 1, 1);
+const MESE_PRECEDENTE = `${_p.getFullYear()}-${String(_p.getMonth() + 1).padStart(2, "0")}`;
+
 // cattura il download
 let blobCatturato = null;
 window.URL.createObjectURL = (b) => { blobCatturato = b; return 'blob:finto'; };
@@ -21,13 +27,36 @@ const persona = (id, c) => ({ id, cognome: c, nome: 'X', grado: 'CS', rp: 'A1', 
 window.localStorage.setItem('turnario-pg-v1', JSON.stringify({
   personale: [persona('p1', 'ROSSI'), persona('p2', 'VERDI')],
   causali: { 2027: [{ p: 'p1', d: '2027-06-01', c: 'L' }] },
-  rpStorico: [], exceptions: [], settings: { anno: 2027 },
+  rpStorico: [], exceptions: [], rinforzi: [], settings: { anno: 2027, avvisoMese: MESE_CORRENTE },
 }));
 window.eval(fs.readFileSync(process.env.APP_BUNDLE || '/tmp/turnario-pg-app-bundle.js', 'utf8'));
 const doc = window.document;
 
 (async () => {
   await new Promise(r => setTimeout(r, 200));
+
+  // 0) aviso inizio mese: nascosto se il mese corrente e' gia' stato visto
+  ok(doc.querySelector("#avviso-mese").hasAttribute("hidden"), "(0) aviso mese nascosto se il mese e' gia' stato visto");
+
+  // 0b) prima apertura di un mese nuovo: aviso di esportazione (Excel + JSON) visibile
+  {
+    const dom2 = new JSDOM(html, { url: 'http://localhost/', runScripts: 'outside-only' });
+    const w2 = dom2.window;
+    w2.HTMLElement.prototype.scrollIntoView = () => {};
+    w2.alert = () => {}; w2.confirm = () => true; w2.prompt = () => null;
+    w2.localStorage.setItem('turnario-pg-v1', JSON.stringify({
+      personale: [persona('p1', 'ROSSI')], causali: {}, rpStorico: [], exceptions: [], rinforzi: [],
+      settings: { anno: 2027, avvisoMese: MESE_PRECEDENTE },
+    }));
+    w2.eval(fs.readFileSync(process.env.APP_BUNDLE || '/tmp/turnario-pg-app-bundle.js', 'utf8'));
+    await new Promise(r => setTimeout(r, 200));
+    const el = w2.document.querySelector("#avviso-mese");
+    const nomeMese = MESI_TEST[_n.getMonth()] + " " + _n.getFullYear();
+    ok(el && !el.hasAttribute("hidden") && el.textContent.includes(nomeMese), "(0b) primo avvio del mese: aviso esportazione Excel+JSON visibile (" + nomeMese + ")");
+    ok(el && el.textContent.includes("Excel") && el.textContent.includes("JSON"), "(0b2) l'aviso cita sia Excel sia JSON");
+    const st2 = JSON.parse(w2.localStorage.getItem('turnario-pg-v1'));
+    ok(st2.settings.avvisoMese === MESE_CORRENTE, "(0c) mese marcato come visto (un solo aviso per mese)");
+  }
 
   // 1) finestra di esportazione: niente foglio Sala Operativa
   doc.querySelector("#btn-export").click();

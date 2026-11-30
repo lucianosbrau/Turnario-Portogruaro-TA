@@ -24,12 +24,12 @@ echo "== build bundle"
 "$ESB" "$REPO/js/engine.js" --bundle --format=esm --outfile="$ENGINE_BUNDLE" || exit 1
 "$ESB" "$REPO/js/store.js" --bundle --format=esm --outfile="$STORE_BUNDLE" || exit 1
 
-# bundle variante con SOGLIA_AUTISTI_MIN = 5, per collaudare l'allarme rosso
-# e il banner delle criticita' (con la soglia a null non scattano mai)
+# bundle variante con SOGLIA_AUTISTI_MIN = 5, per collaudare il ramo della
+# soglia con un valore diverso da quello di config (2)
 SRC=/tmp/turnario-pg-src-soglia
 rm -rf "$SRC"; mkdir -p "$SRC"
 cp -r "$REPO/js" "$SRC/js"
-sed -i 's/SOGLIA_AUTISTI_MIN = null/SOGLIA_AUTISTI_MIN = 5/' "$SRC/js/config.js"
+sed -i -E 's/SOGLIA_AUTISTI_MIN = (null|[0-9]+)/SOGLIA_AUTISTI_MIN = 5/' "$SRC/js/config.js"
 grep -q "SOGLIA_AUTISTI_MIN = 5" "$SRC/js/config.js" || { echo "== patch soglia non applicato"; exit 1; }
 "$ESB" "$SRC/js/main.js" --bundle --outfile="$SOGLIA_BUNDLE" --format=iife || exit 1
 

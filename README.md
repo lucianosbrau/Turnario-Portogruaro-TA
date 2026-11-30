@@ -26,14 +26,17 @@ esiste. Sito pubblicato: GitHub Pages da `main`.
   - Tutto l'anno in orizzontale, 12 mesi in fila, nomi fissi a sinistra,
     intestazioni sticky, colonne colorate per salto turno (palette Excel).
   - Le celle RP (riposo) sono calcolate dal salto turno. Clicca una cella per
-    assegnare una causale: **L** (licenza), **R** (rinforzo). Elenco causali in
-    ipotesi — la causale Mis è da confermare col committente.
+    assegnare una causale: **L** (licenza), **Mis** (missione), **R** (rinforzo).
+    Ogni azione su una cella è registrata con data e ora: passando col mouse
+    sulla cella e fermandosi mezzo secondo appare la nota con il riepilogo
+    delle azioni fatte su quella cella.
   - La colonna RP di ogni mese cambia il salto turno di quella persona solo per
     quel mese (eccezione, non tocca l'archivio).
   - Righe di conteggio a fondo foglio: **PERSONALE IN TURNO** e **AUTISTI 3°/4°
-    IN SEDE**; sotto la soglia autisti (da definire col committente, per ora
-    disattivata) la cella diventa rossa e appare un unico banner con data e
-    motivo delle criticità future, chiudibile con la X.
+    IN SEDE**; con meno di 2 autisti presenti la cella diventa rossa e appare
+    un unico banner con data e motivo delle criticità future, chiudibile con la X.
+  - In basso: **Aggiungi personale di rinforzo** (riga sotto il personale di
+    sede) ed elimina rinforzo.
   - Colonne TOT per persona: L, L estive, R.
 - **Esporta**: Excel (foglio Presenze, file .xml SpreadsheetML) e backup JSON
   completo da usare con Importa. Un backup vuoto non sovrascrive mai un
@@ -45,11 +48,15 @@ esiste. Sito pubblicato: GitHub Pages da `main`.
   automaticamente (il logo ufficiale del Corpo non va committato in un repo
   pubblico).
 
-## Dati personali
+## Dati personali e backup
 
-Il repository è pubblico: nel codice, nei test e nelle PR non vanno mai dati
-reali del personale. Il seed in `js/seed-data.js` è fittizio. I dati veri
-vivono solo nel browser del PC del turno.
+Nel repository ci sono **solo nome e cognome** del personale (autorizzato dal
+committente per questo progetto): il seed in `js/seed-data.js`. Nessun altro
+dato personale nel codice, nei test o nelle PR. Tutti i dati di lavoro
+(causali, RP, impostazioni, rinforzi) vivono **solo nel browser del PC del
+turno**: se si cancella la cache del browser o si cambia PC l'app riparte dal
+seed — per non perdere nulla, esporta a ogni inizio mese (l'app lo ricorda con
+un avviso) e tieni il JSON di sicurezza su disco o cartella di rete.
 
 ## Collaudi
 

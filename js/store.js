@@ -27,6 +27,7 @@ function load() {
       migrAutista();
       state.__appVersion = APP_VERSION;
       if (!state.settings) { state.settings = { anno: ANNO_DEFAULT }; }
+      if (!Array.isArray(state.rinforzi)) state.rinforzi = [];
       // NON si usa save(): l'apertura dell'app non e' una modifica.
       saveLocal();
     } else {
@@ -55,8 +56,34 @@ function migrAutista() {
 function seedInit() {
   const s = JSON.parse(JSON.stringify(SEED));
   s.exceptions = s.exceptions || [];
+  s.rinforzi = s.rinforzi || [];
   s.settings = s.settings || { anno: ANNO_DEFAULT };
   return s;
+}
+
+// personale di rinforzo esterno: vive SOLO nella pagina Presenze (riga sotto
+// il personale di sede), non in anagrafica. Un solo PC: niente lapidi, la
+// cancellazione rimuove la voce.
+export function addRinforzo(dati) {
+  if (!Array.isArray(state.rinforzi)) state.rinforzi = [];
+  const p = {
+    id: "ext-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7),
+    cognome: dati.cognome, nome: dati.nome, rp: dati.rp || "",
+  };
+  state.rinforzi.push(p);
+  save();
+  return p;
+}
+
+export function deleteRinforzo(id) {
+  if (!Array.isArray(state.rinforzi)) return;
+  const i = state.rinforzi.findIndex(r => r.id === id);
+  if (i >= 0) state.rinforzi.splice(i, 1);
+  save();
+}
+
+export function rinforziAttivi() {
+  return (state.rinforzi || []).slice();
 }
 
 export function save() {
@@ -115,16 +142,34 @@ export function mappaCausali(anno) {
   return m;
 }
 
+// ogni azione su una cella (messa / tolta) lascia traccia con data e ora:
+// serve per la "nota" che appare al passaggio del mouse sulla cella
+function logAzione(entry, codice, t) {
+  if (!Array.isArray(entry.log)) entry.log = [];
+  entry.log.push({ c: codice, t });
+  if (entry.log.length > 50) entry.log.splice(0, entry.log.length - 50);
+}
+
 export function setCausale(anno, personId, date, codice) {
   if (!state.causali) state.causali = {};
   if (!state.causali[anno]) state.causali[anno] = [];
   const arr = state.causali[anno];
   const i = arr.findIndex(x => x.p === personId && x.d === date);
-  // senza sincronizzazione non servono "lapidi": togliere una causale la rimuove
-  if (!codice) { if (i >= 0) arr.splice(i, 1); }
-  else if (i >= 0) arr[i].c = codice;
-  else arr.push({ p: personId, d: date, c: codice });
+  const t = Date.now();
+  // togliere una causale non cancella la voce: resta con c="" e il suo log
+  if (!codice) {
+    if (i >= 0) { arr[i].c = ""; logAzione(arr[i], "", t); }
+    else arr.push({ p: personId, d: date, c: "", log: [{ c: "", t }] });
+  } else if (i >= 0) { arr[i].c = codice; logAzione(arr[i], codice, t); }
+  else arr.push({ p: personId, d: date, c: codice, log: [{ c: codice, t }] });
   save();
+}
+
+// storico delle azioni su una cella: [{ c: codice|"", t: timestamp }]
+export function storicoCella(anno, personId, date) {
+  const arr = (state.causali && state.causali[anno]) || [];
+  const e = arr.find(x => x.p === personId && x.d === date);
+  return (e && e.log) || [];
 }
 
 // cambio RP definitivo con decorrenza -> chiude il precedente e ne apre uno nuovo
@@ -181,6 +226,7 @@ export function importJson(testo) {
   if (!s.settings) s.settings = { anno: ANNO_DEFAULT };
   if (!s.exceptions) s.exceptions = [];
   if (!s.rpStorico) s.rpStorico = [];
+  if (!Array.isArray(s.rinforzi)) s.rinforzi = [];
   const raw = localStorage.getItem(KEY);
   if (raw) archiviaSnapshot(raw);   // al sicuro prima di toccare
   state = s;

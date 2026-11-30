@@ -4,7 +4,51 @@ Documento operativo per chiunque riprenda lo sviluppo dell'app. Contiene le
 decisioni prese, i punti aperti col committente, l'architettura e le convenzioni
 di rilascio. Aggiornarlo a ogni modifica importante.
 
-Ultima versione pubblicata: **1.0.0**.
+Ultima versione pubblica: **1.0.0**. In PR #1 (da mergeare): **1.3.0**.
+
+## Verbale di release 1.3.0 (in PR #1)
+
+- **Nota cella allo hover**: ogni azione su una cella (causale messa / tolta)
+  viene registrata con data e ora nello storico della cella (`log` in
+  `state.causali`, max 50 voci); passando col mouse su una cella e fermandosi
+  ~0,5 s appare una finestra note con giorno/turno e il riepilogo delle azioni
+  (es. "29/11/2026 23:40 — messa L — Licenza", "… — tolto (cella vuota)").
+  Togliere una causale non cancella la voce: resta con `c=""` e il suo log.
+- **Versione**: `APP_VERSION = "1.3.0"` + `CACHE = "turnario-pg-v1.3.0"`.
+- **Come verificato**: `sh test/run.sh` → `TUTTE LE SUITE PASSATE` (125 PASS,
+  exit 0), inclusi i nuovi controlli sulla nota hover (messa + tolta con
+  data/ora, sparisce all'uscita del mouse).
+
+## Verbale di release 1.2.0 (in PR #1)
+
+- **Cosa**: (a) **avviso di inizio mese**: alla prima apertura di ogni mese la
+  home mostra un avviso che ricorda di esportare Excel (Presenze) e copia di
+  sicurezza JSON (marcato visto in `settings.avvisoMese`, un avviso per mese);
+  (b) **nomi reali nel seed**: i 7 nominativi del distaccamento (solo nome e
+  cognome) sono ora in `js/seed-data.js` — autorizzato esplicitamente dal
+  committente; nel repo non entra nessun altro dato personale.
+- **Versione**: `APP_VERSION = "1.2.0"` + `CACHE = "turnario-pg-v1.2.0"`.
+- **Come verificato**: `sh test/run.sh` → `TUTTE LE SUITE PASSATE` (121 PASS,
+  exit 0), inclusi i nuovi controlli su aviso mese (visibile al cambio mese,
+  nascosto se visto, cita Excel+JSON) e seed reale a 7 nominativi.
+
+## Verbale di release 1.1.0 (in PR #1)
+
+- **Cosa**: decisioni del committente applicate — causale **Mis** (missione)
+  riaggiunta a `CAUSALI` + legenda; **soglia allarme autisti = 2**
+  (`SOGLIA_AUTISTI_MIN = 2`, rosso sotto 2 + banner); **personale di rinforzo
+  nella pagina Presenze** (pulsante in basso "Aggiungi personale di rinforzo" →
+  scheda cognome/nome/RP → riga sotto il personale di sede con divisione spessa;
+  pulsante "Elimina personale di rinforzo"; i rinforzi contano in PERSONALE IN
+  TURNO e nell'export Excel, non in AUTISTI). La spunta "Solo personale in
+  servizio oggi" della landing era già presente e resta verificata dai test.
+  I nomi reali del personale restano FUORI dal repo (pubblico): seed fittizio,
+  elenco reale importato solo nel browser del PC via backup JSON.
+- **Versione**: `APP_VERSION = "1.1.0"` + `CACHE = "turnario-pg-v1.1.0"` (coppia
+  verificata dal collaudo statico).
+- **Come verificato**: `sh test/run.sh` → `TUTTE LE SUITE PASSATE` (117 PASS,
+  exit 0), incluidos i nuovi controlli su soglia 2 (rosso sotto 2, non rosso a
+  4), banner "sotto 2", menu con Mis e senza SO, ajout/elimina rinforzo.
 
 ## Verbale di release 1.0.0 (ossatura iniziale)
 
@@ -36,18 +80,32 @@ Ultima versione pubblicata: **1.0.0**.
   "non più in servizio". La cancellazione resta disponibile ma reversibile e
   NON e' la procedura standard (lo dice anche la finestra "Cancella personale").
 - Conseguenza: con ~7 persone la soglia dell'allarme **AUTISTI 3°/4° in sede**
-  va ricalibrata (a Mestre era "<5 rosso", qui sarebbe quasi sempre rosso):
-  resta `SOGLIA_AUTISTI_MIN = null` finché il committente non decide il numero.
+  va ricalibrata (a Mestre era "<5 rosso", qui sarebbe quasi sempre rosso).
+- **Causale Mis (Missione): SÌ** — riaggiunta in `CAUSALI` (legenda e menu lenzuolo).
+- **Allarme autisti: rosso quando presenti minori di 2** — `SOGLIA_AUTISTI_MIN = 2`.
+- **Personale di rinforzo nella pagina Presenze**: pulsante in basso "Aggiungi
+  personale di rinforzo" → scheda con cognome/nome/RP → riga aggiunta sotto il
+  personale di sede (divisione spessa, prefisso ▸); pulsante "Elimina personale
+  di rinforzo" per rimuoverli. I rinforzi contano in PERSONALE IN TURNO, non in
+  AUTISTI (non hanno grado autista); export Excel in coda con riga divisoria.
+  Vivono in `state.rinforzi` (id `ext-...`), non in anagrafica.
+- **Spunta landing**: la pagina principale ha già "Solo personale in servizio
+  oggi" (`#solo-attivi-home`, spuntata di default) — verificata dai collaudi.
+- **Nomi reali nel repo**: il committente ha autorizzato nome e cognome in
+  `js/seed-data.js` (repo pubblico, ma solo anagrafica di base). NIENTE altro
+  dato personale nel repo. **Avviso mensile**: a ogni inizio mese l'app ricorda
+  di esportare Excel + JSON (protezione contro cache cancellata / PC cambiato:
+  senza backup esportato si riparte dal seed).
+- **Backup**: i dati vivono solo nel localStorage del browser del PC; l'unico
+  modo per non perdere nulla e' la copia di sicurezza JSON su disco/rete.
 
 ## Punti APERTI da chiedere al committente (placeholder in `js/config.js`)
 
 1. **ANCORA** di calibrazione (data → fase/slot). Provvisoria: `2026-09-01 = D A3`
    (quella di Mestre, da riverificare contro il lenzuolo Excel di Portogruaro).
 2. **Anno di default**: provisorio `2027`.
-3. **Elenco CAUSALI**: ipotesi L, R, RP; **Mis da confermare** (riattivarla in
-   `CAUSALI` quando decisa).
-4. **SOGLIA_AUTISTI_MIN**: `null` = allarme disattivato; quando decisa, la riga
-   AUTISTI 3°/4° diventa rossa sotto soglia e scatta il banner.
+3. ~~Elenco CAUSALI~~ **deciso: L, Mis, R, RP**.
+4. ~~SOGLIA_AUTISTI_MIN~~ **decisa: 2** (rosso sotto 2, banner con data e motivo).
 5. **Elenco PERSONALE reale**: entra solo nel browser del PC del turno (mai nel
    repo); il seed resta fittizio.
 6. **Colonne L / L estive / R** per persona: tenute (prima ipotesi, costo zero).
@@ -56,7 +114,7 @@ Ultima versione pubblicata: **1.0.0**.
 ## Architettura e convenzioni (ereditate da Mestre, non negoziabili)
 
 - PWA statica pura: HTML/CSS/vanilla JS (moduli ES), nessuna libreria, nessuno
-  strumento di build nel repo (i bundle dei test vivent solo in /tmp).
+  strumento di build nel repo (i bundle dei test vivono solo in /tmp).
 - File: `js/config.js`, `js/engine.js`, `js/store.js` (localStorage, chiave
   `turnario-pg-v1`), `js/ui.js`, `js/main.js`, `js/seed-data.js`, `sw.js`,
   `index.html`, `css/style.css`, `manifest.webmanifest`.
@@ -89,13 +147,14 @@ Ultima versione pubblicata: **1.0.0**.
 
 ## Stato della consegna (sessione ossatura v1.0.0)
 
-- Ramo pushato: `vibe/ossatura-portogruaro-64970b` (commit iniziale dell'ossatura).
-  Il repo e' arrivato VUOTO: senza un branch `main` GitHub non permette di aprire
-  PR (base mancante), quindi la PR verra' aperta quando `main` esiste.
-- Collaudi: `sh test/run.sh` → `TUTTE LE SUITE PASSATE` (exit 0), TZ=Europe/Rome.
+- **Bootstrap di main ESEGUITO** (decisione committente, opzione 1, una tantum su
+  repo vuoto): `main` = commit `b257cea`, identico al ramo
+  `vibe/ossatura-portogruaro-64970b`. Da qui in poi solo PR su main.
+- Collaudi: `sh test/run.sh` → `TUTTE LE SUITE PASSATE` (110 PASS, exit 0),
+  TZ=Europe/Rome. CI "Collaudi automatici" VERDE sul push su main
+  (run 2026-11-29, conclusion success).
 - Da fare lato committente (le mutazioni API non sono permesse in questa sessione):
-  1. **Bootstrap di main** (repo vuoto) o merge della PR una volta aperto.
-  2. **Ruleset su main**, verifica via API che `enforcement = "active"` e
+  1. **Ruleset su main**, poi verifica via API che `enforcement = "active"` e
      `required_status_checks` non sia vuoto (non fidarsi dell'occhio):
      ```
      gh api -X POST repos/lucianosbrau/Turnario-Portogruaro-TA/rulesets --input - <<'JSON'
@@ -111,39 +170,7 @@ Ultima versione pubblicata: **1.0.0**.
      JSON
      gh api repos/lucianosbrau/Turnario-Portogruaro-TA/rulesets --jq '.[] | {name, enforcement}'
      ```
-  3. **GitHub Pages** da `main`, root:
-     ```
-     gh api -X POST repos/lucianosbrau/Turnario-Portogruaro-TA/pages \
-       -f source='{"branch":"main","path":"/"}'
-     gh api repos/lucianosbrau/Turnario-Portogruaro-TA/pages --jq '.html_url'
-     ```
-     poi verifica aprendo l'URL dal PC del turno.
-
-## Stato della consegna (sessione ossatura v1.0.0)
-
-- Ramo pushato: `vibe/ossatura-portogruaro-64970b` (commit iniziale dell'ossatura).
-  Il repo e' arrivato VUOTO: senza un branch `main` GitHub non permette di aprire
-  PR (base mancante), quindi la PR verra' aperta quando `main` esiste.
-- Collaudi: `sh test/run.sh` → `TUTTE LE SUITE PASSATE` (exit 0), TZ=Europe/Rome.
-- Da fare lato committente (le mutazioni API non sono permesse in questa sessione):
-  1. **Bootstrap di main** (repo vuoto) o merge della PR una volta aperto.
-  2. **Ruleset su main**, verifica via API che `enforcement = "active"` e
-     `required_status_checks` non sia vuoto (non fidarsi dell'occhio):
-     ```
-     gh api -X POST repos/lucianosbrau/Turnario-Portogruaro-TA/rulesets --input - <<'JSON'
-     {"name":"main","target":"branch","enforcement":"active",
-      "conditions":{"ref_name":"refs/heads/main"},
-      "rules":[
-        {"type":"deletion"},
-        {"type":"non_fast_forward"},
-        {"type":"pull_request","parameters":{"required_approving_review_count":0}},
-        {"type":"required_status_checks","parameters":{
-          "required_status_checks":[{"context":"collaudi"},{"context":"Collaudi automatici / collaudi"}],
-          "strict_required_status_checks_policy":false}}]}
-     JSON
-     gh api repos/lucianosbrau/Turnario-Portogruaro-TA/rulesets --jq '.[] | {name, enforcement}'
-     ```
-  3. **GitHub Pages** da `main`, root:
+  2. **GitHub Pages** da `main`, root:
      ```
      gh api -X POST repos/lucianosbrau/Turnario-Portogruaro-TA/pages \
        -f source='{"branch":"main","path":"/"}'
