@@ -85,7 +85,7 @@ function leggiRighe(doc) {
     const cella = [...doc.querySelectorAll("#lenzuolo [data-cella]")].find(c => c.dataset.cella === 'q2|2027-03-04');
     cella.click();
     const bottoni = [...doc.querySelectorAll(".menu-causale button")].map(b => b.dataset.c);
-    ok(bottoni.includes('L') && bottoni.includes('Mis') && bottoni.includes('R'), "(A8) menu con L, Mis, R");
+    ok(bottoni.includes('L') && bottoni.includes('Mis') && bottoni.includes('M') && bottoni.includes('R'), "(A8) menu con L, Mis, M, R");
     ok(!bottoni.includes('SO') && !bottoni.includes('RP'), "(A8b) menu senza SO e RP");
 
     // prima dell'inserimento di una causale il banner NON appare

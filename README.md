@@ -35,7 +35,7 @@ esiste. Sito pubblicato: GitHub Pages da `main`.
   - Tutto l'anno in orizzontale, 12 mesi in fila, nomi fissi a sinistra,
     intestazioni sticky, colonne colorate per salto turno (palette Excel).
   - Le celle RP (riposo) sono calcolate dal salto turno. Clicca una cella per
-    assegnare una causale: **L** (licenza), **Mis** (missione), **R** (rinforzo).
+    assegnare una causale: **L** (licenza), **Mis** (missione), **M** (malattia), **R** (rinforzo).
     Ogni azione su una cella è registrata con data e ora: passando col mouse
     sulla cella e fermandosi mezzo secondo appare la nota con il riepilogo
     delle azioni fatte su quella cella.
