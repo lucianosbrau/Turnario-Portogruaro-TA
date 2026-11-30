@@ -1,7 +1,7 @@
 // Configurazione dell'applicazione.
 // Le due costanti APP_VERSION e la CACHE in sw.js vanno aggiornate insieme
 // a ogni modifica importante (il collaudo statico verifica la coppia).
-export const APP_VERSION = "1.3.0";
+export const APP_VERSION = "1.4.0";
 
 // Anno di default al primo avvio (cambiabile in alta pagina e memorizzato).
 // PROVVISORIO: da confermare col committente (a Mestre e' 2027).

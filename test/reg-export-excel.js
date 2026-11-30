@@ -31,9 +31,38 @@ window.localStorage.setItem('turnario-pg-v1', JSON.stringify({
 }));
 window.eval(fs.readFileSync(process.env.APP_BUNDLE || '/tmp/turnario-pg-app-bundle.js', 'utf8'));
 const doc = window.document;
+// sblocco con la password di collaudo (primo avvio: la imposta)
+doc.querySelector("#blocco-pass").value = "test1234";
+doc.querySelector("#blocco-pass2").value = "test1234";
+doc.querySelector("#blocco-ok").click();
+
+// avvia l'app con una data finta (per collaudare il popup dei primi 7 giorni)
+async function avviaConData(bundle, anno, mese, giorno) {
+  const dom = new JSDOM(html, { url: 'http://localhost/', runScripts: 'outside-only' });
+  const w = dom.window;
+  const RD = w.Date;
+  class DataFinta extends RD {
+    constructor(...args) { if (args.length === 0) super(anno, mese - 1, giorno, 10, 0); else super(...args); }
+    static now() { return new RD(anno, mese - 1, giorno, 10, 0).getTime(); }
+  }
+  w.Date = DataFinta;
+  w.HTMLElement.prototype.scrollIntoView = () => {};
+  w.alert = () => {}; w.confirm = () => true; w.prompt = () => null;
+  w.localStorage.setItem('turnario-pg-v1', JSON.stringify({
+    personale: [persona('p1', 'ROSSI')], causali: {}, rpStorico: [], exceptions: [], rinforzi: [],
+    settings: { anno: 2027, avvisoMese: '2026-11' },
+  }));
+  w.eval(fs.readFileSync(bundle, 'utf8'));
+  const d = w.document;
+  d.querySelector("#blocco-pass").value = "test1234";
+  d.querySelector("#blocco-pass2").value = "test1234";
+  d.querySelector("#blocco-ok").click();
+  await new Promise(r => setTimeout(r, 400));
+  return w;
+}
 
 (async () => {
-  await new Promise(r => setTimeout(r, 200));
+  await new Promise(r => setTimeout(r, 400));
 
   // 0) aviso inizio mese: nascosto se il mese corrente e' gia' stato visto
   ok(doc.querySelector("#avviso-mese").hasAttribute("hidden"), "(0) aviso mese nascosto se il mese e' gia' stato visto");
@@ -56,6 +85,22 @@ const doc = window.document;
     ok(el && el.textContent.includes("Excel") && el.textContent.includes("JSON"), "(0b2) l'aviso cita sia Excel sia JSON");
     const st2 = JSON.parse(w2.localStorage.getItem('turnario-pg-v1'));
     ok(st2.settings.avvisoMese === MESE_CORRENTE, "(0c) mese marcato come visto (un solo aviso per mese)");
+  }
+
+  // 0d) giorno 3 del mese: popup esportazione (Excel + JSON) all'accesso, chiudibile
+  {
+    const w = await avviaConData(process.env.APP_BUNDLE || '/tmp/turnario-pg-app-bundle.js', 2026, 11, 3);
+    const m = w.document.querySelector("#modale");
+    const txt = w.document.querySelector("#form-persona").textContent;
+    ok(m && m.style.display === "flex" && txt.includes("copia di sicurezza JSON") && txt.includes("Excel"), "(0d) primi 7 giorni del mese: popup esportazione Excel+JSON all'accesso");
+    ok(txt.includes("giorno 3 di 7"), "(0d2) il popup indica il giorno (3 di 7)");
+    w.document.querySelector("#popup-mese-ok").click();
+    ok(m.style.display === "none", "(0d3) popup chiudibile");
+  }
+  // 0e) giorno 15: nessun popup all'accesso
+  {
+    const w = await avviaConData(process.env.APP_BUNDLE || '/tmp/turnario-pg-app-bundle.js', 2026, 11, 15);
+    ok(w.document.querySelector("#modale").style.display !== "flex", "(0e) oltre il 7° giorno: nessun popup all'accesso");
   }
 
   // 1) finestra di esportazione: niente foglio Sala Operativa

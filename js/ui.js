@@ -2,6 +2,7 @@
 // Versione Portogruaro: un solo PC, niente sincronizzazione, niente Sala Operativa.
 import { APP_VERSION, CAUSALI, SLOT, SLOT_COLOR, GRADI, GRADO_ORDER, AUTISTA, SPEC_FIELDS, MESI, SOGLIA_AUTISTI_MIN, BACKUP_PROMEMORIA_SETTIMANE } from "./config.js";
 import * as store from "./store.js";
+import * as lock from "./lock.js";
 import { turniAnno, attivoIn, rpEffettivo, valoreCella, isoToIt, todayIso, cellKey } from "./engine.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -27,6 +28,16 @@ export function init() {
   $("#file-import").addEventListener("change", importa);
   $("#btn-cambio-rp").onclick = apriCambioRp;
   $("#btn-ripristina").onclick = apriRipristina;
+  $("#btn-cambia-pass").onclick = async () => {
+    const vecchia = prompt("Password attuale:");
+    if (vecchia === null) return;
+    const nuova = prompt("Nuova password (minimo 4 caratteri):");
+    if (nuova === null) return;
+    try {
+      await lock.cambiaPassword(vecchia, nuova);
+      alert("Password aggiornata.");
+    } catch (e) { alert(e.message); }
+  };
   $("#btn-rinforzo").addEventListener("click", () => apriRinforzi());
   $("#btn-rinforzo-elimina").addEventListener("click", () => apriRinforziElimina());
   function apriRipristina() {
@@ -71,6 +82,28 @@ export function init() {
   });
   window.addEventListener("hashchange", mostraPagina);
   mostraPagina();   // renderHome() chiama gia' aggiornaPromemoriaBackup() e aggiornaAvvisoMese()
+  mostraPopupEsportaMese();
+}
+
+// popup di inizio mese: per i primi 7 giorni del mese, all'accesso, ricorda
+// di esportare Excel (Presenze) e la copia di sicurezza JSON
+function mostraPopupEsportaMese() {
+  const oggi = todayIso();
+  const giorno = Number(oggi.slice(8, 10));
+  if (giorno > 7) return;
+  const nomeMese = MESI[Number(oggi.slice(5, 7)) - 1] + " " + oggi.slice(0, 4);
+  $("#form-persona").innerHTML = `
+    <h3>Inizio mese — esporta i dati</h3>
+    <p class="aiuto">Siamo ai primi giorni di <b>${nomeMese}</b> (giorno ${giorno} di 7).
+    Da "Esporta / Copia di sicurezza" esporta il foglio <b>Excel</b> (Presenze) e scarica la
+    <b>copia di sicurezza JSON</b>, da tenere FUORI dal browser (su disco o cartella di rete):
+    i dati dell'app vivono solo in questo browser, quindi senza backup una cache cancellata
+    fa ripartire tutto dal seed.</p>
+    <div class="azioni-form">
+      <button id="popup-mese-ok" class="verde">Ho capito</button>
+    </div>`;
+  $("#modale").style.display = "flex";
+  $("#popup-mese-ok").onclick = chiudiModale;
 }
 
 // avviso di inizio mese: alla prima apertura del mese ricorda di esportare

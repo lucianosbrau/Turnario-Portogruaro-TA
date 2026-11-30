@@ -16,6 +16,7 @@ const ui = fs.readFileSync(REPO + "/js/ui.js", 'utf8');
 const store = fs.readFileSync(REPO + "/js/store.js", 'utf8');
 const html = fs.readFileSync(REPO + "/index.html", 'utf8');
 const main = fs.readFileSync(REPO + "/js/main.js", 'utf8');
+const lock = fs.readFileSync(REPO + "/js/lock.js", 'utf8');
 const seed = fs.readFileSync(REPO + "/js/seed-data.js", 'utf8');
 
 // (1) SELETTORI LENZUOLO a coppie complete: ogni regola #lenzuolo deve avere
@@ -48,11 +49,12 @@ ok(mancanti.length === 0, "(3) tutti gli id usati dal JS esistono nell'HTML" + (
 
 // (4) tagli Portogruaro: niente Sala Operativa, niente sync, niente password
 ok(!fs.existsSync(REPO + "/js/sync.js"), "(4a) js/sync.js NON esiste nel repository");
-ok(!fs.existsSync(REPO + "/js/lock.js"), "(4b) js/lock.js NON esiste (un solo PC, niente password)");
+ok(fs.existsSync(REPO + "/js/lock.js") && lock.includes('"turnario-pg-lock"'), "(4b) js/lock.js esiste con chiave turnario-pg-lock (password in ingresso richiesta dal committente)");
+ok(main.includes("./lock.js") && html.includes('id="blocco"'), "(4b2) main.js usa lock.js e l'HTML ha la schermata #blocco");
 ok(!/SUPABASE/.test(config), "(4c) nessuna credenziale Supabase in config.js");
 ok(!/sync\.js/.test(ui) && !/sync\.js/.test(store) && !/sync\.js/.test(main), "(4d) nessun import di sync.js dai moduli");
 ok(!html.includes('id="pagina-so"') && !html.includes('id="btn-so"') && !html.includes('id="lenzuolo-so"'), "(4e) nessuna pagina/pulsante/tabella Sala Operativa nell'HTML");
-ok(!html.includes('id="badge-sync"') && !html.includes('id="pannello-sync"') && !html.includes('id="blocco"'), "(4f) niente badge/pannello sync ne' schermata di blocco nell'HTML");
+ok(!html.includes('id="badge-sync"') && !html.includes('id="pannello-sync"'), "(4f) niente badge/pannello sync nell'HTML");
 const causaliBlock = (config.match(/CAUSALI\s*=\s*\{([\s\S]*?)\};/) || [])[1] || "";
 ok(!/\bSO\s*:/.test(causaliBlock), "(4g) nessuna causale SO in CAUSALI");
 ok(!config.includes('"SO115"'), "(4h) SO115 rimossa dagli SPEC_FIELDS");

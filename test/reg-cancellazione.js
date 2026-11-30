@@ -30,9 +30,13 @@ window.prompt = (t, d) => (promptRisposte.valore != null ? promptRisposte.valore
 
 window.eval(fs.readFileSync(process.env.APP_BUNDLE || '/tmp/turnario-pg-app-bundle.js', 'utf8'));
 const doc = window.document;
+// sblocco con la password di collaudo (primo avvio: la imposta)
+doc.querySelector("#blocco-pass").value = "test1234";
+doc.querySelector("#blocco-pass2").value = "test1234";
+doc.querySelector("#blocco-ok").click();
 
 (async () => {
-  await new Promise(r => setTimeout(r, 200));
+  await new Promise(r => setTimeout(r, 400));
   const st = () => JSON.parse(window.localStorage.getItem('turnario-pg-v1'));
   const persone = () => st().personale;
   const nomiHome = () => [...doc.querySelectorAll("#tabella-personale tbody td.nome")].map(x => x.textContent);

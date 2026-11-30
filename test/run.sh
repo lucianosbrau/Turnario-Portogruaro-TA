@@ -10,6 +10,7 @@ BUNDLE="${APP_BUNDLE:-/tmp/turnario-pg-app-bundle.js}"
 SOGLIA_BUNDLE="${SOGLIA_BUNDLE:-/tmp/turnario-pg-app-bundle-soglia.js}"
 export ENGINE_BUNDLE="/tmp/turnario-pg-engine-bundle.mjs"
 export STORE_BUNDLE="/tmp/turnario-pg-store-bundle.mjs"
+export LOCK_BUNDLE="/tmp/turnario-pg-lock-bundle.mjs"
 export APP_BUNDLE="$BUNDLE"
 export SOGLIA_BUNDLE
 export NODE_PATH="/tmp/node_modules${NODE_PATH:+:$NODE_PATH}"
@@ -23,6 +24,7 @@ echo "== build bundle"
 "$ESB" "$REPO/js/main.js" --bundle --outfile="$BUNDLE" --format=iife || exit 1
 "$ESB" "$REPO/js/engine.js" --bundle --format=esm --outfile="$ENGINE_BUNDLE" || exit 1
 "$ESB" "$REPO/js/store.js" --bundle --format=esm --outfile="$STORE_BUNDLE" || exit 1
+"$ESB" "$REPO/js/lock.js" --bundle --format=esm --outfile="$LOCK_BUNDLE" || exit 1
 
 # bundle variante con SOGLIA_AUTISTI_MIN = 5, per collaudare il ramo della
 # soglia con un valore diverso da quello di config (2)
@@ -40,7 +42,7 @@ for t in reg-statico reg-conteggi-soglie reg-cancellazione reg-export-excel; do
   rc=$?
   if [ "$rc" -ne 0 ]; then echo "== $t USCITA CON CODICE $rc"; FAIL=1; fi
 done
-for t in reg-motore reg-oggi; do
+for t in reg-motore reg-oggi reg-lock; do
   echo "== $t"
   node "$REPO/test/$t.mjs"
   rc=$?

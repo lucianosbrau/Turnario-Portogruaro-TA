@@ -214,6 +214,25 @@ table.mini button { padding: 4px 10px; font-size: .78rem; }
 /* ---------- promemoria copia di sicurezza + avviso inizio mese ---------- */
 #promemoria-backup, #avviso-mese { color: #b3261e; font-weight: 700; }
 
+/* ---------- schermata di blocco (password di accesso) ---------- */
+#blocco {
+  position: fixed; inset: 0; z-index: 200; display: none;
+  align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #263238 0%, var(--scuro) 60%, #4a5b66 100%);
+}
+.blocco-box {
+  background: var(--carta); border-radius: 18px; padding: 30px 34px; width: min(92vw, 420px);
+  text-align: center; box-shadow: 0 24px 70px rgba(0,0,0,.4);
+}
+.blocco-box h1 { margin: 0 0 10px; font-size: 1.25rem; color: var(--scuro); }
+.form-blocco { display: grid; gap: 10px; margin-top: 14px; }
+.form-blocco input {
+  padding: 11px 14px; border: 1px solid var(--bordo); border-radius: 10px;
+  font-size: 1rem; font-family: inherit; text-align: center;
+}
+.form-blocco input:focus { outline: 2px solid var(--accento); outline-offset: 1px; }
+.form-blocco button { border: none; background: linear-gradient(135deg, var(--accento), #ff7a50); color: #fff; font-weight: 700; padding: 11px; border-radius: 10px; }
+
 /* campi dei moduli (Cancella personale, Cambio RP) */
 .campo { display: grid; gap: 5px; font-size: .82rem; font-weight: 700; color: var(--scuro); margin: 12px 0; }
 .campo select, .campo input { padding: 10px; border: 1px solid var(--bordo); border-radius: 8px; font-family: inherit; font-size: .95rem; }
