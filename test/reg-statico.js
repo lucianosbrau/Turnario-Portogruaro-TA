@@ -62,7 +62,8 @@ ok(store.includes('"turnario-pg-v1"'), "(4i) chiave localStorage turnario-pg-v1 
 ok(ui.includes("SOGLIA_AUTISTI_MIN"), "(4j) la riga AUTISTI usa la soglia di config.js");
 ok(/SOGLIA_AUTISTI_MIN\s*=\s*2/.test(config), "(4k) SOGLIA_AUTISTI_MIN = 2 (deciso col committente)");
 ok(/\bMis\s*:/.test(causaliBlock), "(4l) causale Mis (missione) presente in CAUSALI");
-ok(html.includes('class="lg c-Mis"'), "(4m) legenda Mis nella pagina Presenze");
+ok(/\bM\s*:/.test(causaliBlock), "(4l2) causale M (malattia) presente in CAUSALI");
+ok(html.includes('class="lg c-Mis"') && html.includes('class="lg c-M"'), "(4m) legenda Mis e M nella pagina Presenze");
 
 // (5) menu causali di Presenze: solo le causali di CAUSALI meno RP (niente SO)
 const menu = /function menuCausale[\s\S]*?\nfunction /.exec(ui) || ["", ""];

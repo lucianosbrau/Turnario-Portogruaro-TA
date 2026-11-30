@@ -4,9 +4,18 @@ Documento operativo per chiunque riprenda lo sviluppo dell'app. Contiene le
 decisioni prese, i punti aperti col committente, l'architettura e le convenzioni
 di rilascio. Aggiornarlo a ogni modifica importante.
 
-Ultima versione pubblica: **1.3.0** (PR #1 e #2 merged su main). In sviluppo: **1.4.0**.
+Ultima versione pubblica: **1.4.0** (PR #1, #2, #3 merged su main). In sviluppo: **1.5.0**.
 
-## Verbale di release 1.4.0 (in PR #3)
+## Verbale di release 1.5.0 (in PR #4)
+
+- **Causale M (malattia)** aggiunta a `CAUSALI` (colore #c62828) e in legenda:
+  conta come assenza (come L/Mis), non in sede. Menu cella e causale-su-periodo
+  la includono automaticamente.
+- **Versione**: `APP_VERSION = "1.5.0"` + `CACHE = "turnario-pg-v1.5.0"`.
+- **Come verificato**: `sh test/run.sh` → `TUTTE LE SUITE PASSATE`, con i
+  controlli statici su M in CAUSALI/legenda e il menu cella con L/Mis/M/R.
+
+## Verbale di release 1.4.0 (merged in PR #3)
 
 - **Password in ingresso** (richiesta dal committente): `js/lock.js` (chiave
   `turnario-pg-lock`, hash SHA-256, mai password in chiaro), schermata `#blocco`
