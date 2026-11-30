@@ -143,17 +143,26 @@ Ultima versione pubblica: **1.0.0**. In PR #1 (da mergeare): **1.3.0**.
   CLI/API sono bloccati dall'account GitHub) → pull di main, cancellazione del
   ramo, aggiornamento di questo documento.
 - Mai push diretti su main, mai forzature.
-- Sito pubblicato: GitHub Pages da `main`, root del repository.
+- Sito pubblicato: GitHub Pages da `main`, root del repository:
+  **https://lucianosbrau.github.io/Turnario-Portogruaro-TA/** (verificato via API:
+  `status = "built"`, source `main` `/`).
 
 ## Stato della consegna (sessione ossatura v1.0.0)
 
-- **Bootstrap di main ESEGUITO** (decisione committente, opzione 1, una tantum su
-  repo vuoto): `main` = commit `b257cea`, identico al ramo
-  `vibe/ossatura-portogruaro-64970b`. Da qui in poi solo PR su main.
-- Collaudi: `sh test/run.sh` → `TUTTE LE SUITE PASSATE` (110 PASS, exit 0),
-  TZ=Europe/Rome. CI "Collaudi automatici" VERDE sul push su main
-  (run 2026-11-29, conclusion success).
+- **Bootstrap di main ESEGUITO** (opzione 1, una tantum su repo vuoto), poi
+  **PR #1 MERGED** (merge commit `de2cbb6`, 2026-11-30): v1.0.0 → v1.3.0 su main.
+  Rami task cancellati dopo il merge.
+- **Sito pubblicato**: GitHub Pages attiva, URL
+  https://lucianosbrau.github.io/Turnario-Portogruaro-TA/ (API: status "built").
+  CI su main dopo il merge: "Collaudi automatici" success + "pages build and
+  deployment" success (2026-11-30).
+- Collaudi locali: `sh test/run.sh` → `TUTTE LE SUITE PASSATE` (125 PASS, exit 0),
+  TZ=Europe/Rome.
 - Da fare lato committente (le mutazioni API non sono permesse in questa sessione):
+  0. **Default branch**: il repo ha ancora come default il vecchio ramo
+     `vibe/ossatura-portogruaro-64970b` (impostato automaticamente a repo vuoto):
+     va cambiato su `main` da Settings → General → Default branch, poi si può
+     cancellare il ramo vecchio.
   1. **Ruleset su main**, poi verifica via API che `enforcement = "active"` e
      `required_status_checks` non sia vuoto (non fidarsi dell'occhio):
      ```
