@@ -1,5 +1,7 @@
 # Turnario TA — Portogruaro (PWA)
 
+**Sito pubblicato (GitHub Pages):** https://lucianosbrau.github.io/Turnario-Portogruaro-TA/
+
 Gestione presenze e turni del Turno TA del Distaccamento di Portogruaro,
 derivata dall'app di Mestre (`lucianosbrau/Turnario-TA-Mestre`, v1.5.1) ma per
 un **solo PC**: niente sincronizzazione multi-dispositivo, niente cloud.
