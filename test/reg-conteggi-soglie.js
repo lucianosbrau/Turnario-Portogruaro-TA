@@ -150,6 +150,19 @@ function leggiRighe(doc) {
     doc.querySelector("#ext-del").click();
     await new Promise(r => setTimeout(r, 100));
     ok(!doc.querySelector("#lenzuolo tr.rinforzo-sep"), "(A15) riga rinforzo rimossa dopo l'eliminazione");
+
+    // causale M (malattia): l'autista in malattia NON viene contato in AUTISTI
+    const cellaQ1 = [...doc.querySelectorAll("#lenzuolo [data-cella]")].find(c => c.dataset.cella === 'q1|2027-07-14');
+    cellaQ1.click();
+    const btnM = [...doc.querySelectorAll(".menu-causale button")].find(b => b.dataset.c === 'M');
+    ok(!!btnM, "(A19) menu con opzione M (malattia)");
+    if (btnM) btnM.click();
+    await new Promise(r => setTimeout(r, 100));
+    const autM = valoreInData("AUTISTI 3°/4° IN SEDE", '2027-07-14');
+    ok(autM && Number(autM.txt) === 3, "(A20) autista in M NON contato: AUTISTI 14/07 = 3 (senza M era 4), trovato " + (autM && autM.txt));
+    ok(autM && !autM.cls.includes("critico"), "(A20b) 3 >= 2: cella non rossa");
+    const ptM = valoreInData("PERSONALE IN TURNO", '2027-07-14');
+    ok(ptM && Number(ptM.txt) === 3, "(A21) PERSONALE IN TURNO 14/07 = 3 (q1 in M non conta), trovato " + (ptM && ptM.txt));
   }
 
   /* ---------- scenario B: SOGLIA_AUTISTI_MIN = 5 (bundle variante) ---------- */
