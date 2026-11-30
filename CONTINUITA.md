@@ -4,9 +4,24 @@ Documento operativo per chiunque riprenda lo sviluppo dell'app. Contiene le
 decisioni prese, i punti aperti col committente, l'architettura e le convenzioni
 di rilascio. Aggiornarlo a ogni modifica importante.
 
-Ultima versione pubblica: **1.0.0**. In PR #1 (da mergeare): **1.3.0**.
+Ultima versione pubblica: **1.3.0** (PR #1 e #2 merged su main). In sviluppo: **1.4.0**.
 
-## Verbale di release 1.3.0 (in PR #1)
+## Verbale di release 1.4.0 (in PR #3)
+
+- **Password in ingresso** (richiesta dal committente): `js/lock.js` (chiave
+  `turnario-pg-lock`, hash SHA-256, mai password in chiaro), schermata `#blocco`
+  all'avvio, pulsante "Cambia password di accesso". Regola di Mestre rispettata:
+  un cambio rifiutato non lascia mai il dispositivo senza password. Nota onesta
+  (in lock.js): lucchetto di cortesia lato browser, non cifratura dei dati.
+- **Popup esportazione nei primi 7 giorni del mese**: all'accesso, se il giorno
+  del mese e' ≤ 7, appare un popup (chiudibile) che ricorda di esportare Excel +
+  copia di sicurezza JSON; la scritta rossa in landing resta (una volta al mese).
+- **Versione**: `APP_VERSION = "1.4.0"` + `CACHE = "turnario-pg-v1.4.0"`.
+- **Come verificato**: `sh test/run.sh` → `TUTTE LE SUITE PASSATE`, incluse
+  reg-lock (imposta/verifica/cambia, mai senza lucchetto) e i test del popup con
+  data finta (giorno 3 → popup, giorno 15 → no).
+
+## Verbale di release 1.3.0 (merged in PR #1)
 
 - **Nota cella allo hover**: ogni azione su una cella (causale messa / tolta)
   viene registrata con data e ora nello storico della cella (`log` in

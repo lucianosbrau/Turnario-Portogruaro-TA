@@ -23,7 +23,14 @@ esiste. Sito pubblicato: GitHub Pages da `main`.
   - Filtro "Solo personale in servizio oggi" (di default attivo).
   - Pulsanti: Presenze, Inserisci personale, Cancella personale (reversibile),
     Cambio RP (definitivo, con decorrenza e storico), Esporta / Copia di
-    sicurezza, Importa backup, Ripristina copia di sicurezza.
+    sicurezza, Importa backup, Ripristina copia di sicurezza, Cambia password
+    di accesso.
+- **Password in ingresso**: al primo avvio si sceglie una password (minimo 4
+  caratteri); da lì l'app si apre solo con quella password. È un lucchetto di
+  cortesia sul browser del PC, non una cifratura dei dati.
+- **Promemoria esportazione a inizio mese**: scritta rossa in landing (una volta
+  al mese) + **popup all'accesso per i primi 7 giorni del mese** che ricorda di
+  esportare Excel e copia di sicurezza JSON.
 - **Pagina Presenze (il "lenzuolo")**
   - Tutto l'anno in orizzontale, 12 mesi in fila, nomi fissi a sinistra,
     intestazioni sticky, colonne colorate per salto turno (palette Excel).

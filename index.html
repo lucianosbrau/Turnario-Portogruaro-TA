@@ -36,6 +36,7 @@
     <button id="btn-import">Importa backup</button>
     <input type="file" id="file-import" accept="application/json,.json" hidden>
     <button id="btn-ripristina">Ripristina copia di sicurezza</button>
+    <button id="btn-cambia-pass">Cambia password di accesso</button>
   </p>
 
   <p id="promemoria-backup" class="aiuto" hidden></p>
@@ -88,6 +89,15 @@
   <div id="contenitore-modale" class="modale-box">
     <button id="chiudi-modale" title="Chiudi" aria-label="Chiudi">×</button>
     <div id="form-persona"></div>
+  </div>
+</div>
+
+<!-- ============ SCHERMATA DI BLOCCO (password di accesso) ============ -->
+<div id="blocco">
+  <div class="blocco-box">
+    <h1><img src="icons/logo.png" alt="Corpo Nazionale dei Vigili del Fuoco" style="height:52px;vertical-align:middle;margin-right:10px">Turnario TA — Portogruaro</h1>
+    <p id="blocco-testo" class="aiuto"></p>
+    <div id="blocco-form" class="form-blocco"></div>
   </div>
 </div>
 

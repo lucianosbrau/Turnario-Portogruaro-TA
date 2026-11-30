@@ -28,6 +28,11 @@ function avvia(bundle) {
   window.alert = () => {}; window.confirm = () => true; window.prompt = () => null;
   window.localStorage.setItem('turnario-pg-v1', stato());
   window.eval(fs.readFileSync(bundle, 'utf8'));
+  // sblocco con la password di collaudo (primo avvio: la imposta)
+  const d0 = window.document;
+  d0.querySelector("#blocco-pass").value = "test1234";
+  d0.querySelector("#blocco-pass2").value = "test1234";
+  d0.querySelector("#blocco-ok").click();
   return window;
 }
 
@@ -53,7 +58,7 @@ function leggiRighe(doc) {
   {
     const window = avvia(process.env.APP_BUNDLE || '/tmp/turnario-pg-app-bundle.js');
     const doc = window.document;
-    await new Promise(r => setTimeout(r, 200));
+    await new Promise(r => setTimeout(r, 400));
     doc.querySelector("#btn-presenze").click();
     await new Promise(r => setTimeout(r, 200));
     const { riga, valoreInData } = leggiRighe(doc);
@@ -151,7 +156,7 @@ function leggiRighe(doc) {
   {
     const window = avvia(process.env.SOGLIA_BUNDLE || '/tmp/turnario-pg-app-bundle-soglia.js');
     const doc = window.document;
-    await new Promise(r => setTimeout(r, 200));
+    await new Promise(r => setTimeout(r, 400));
     doc.querySelector("#btn-presenze").click();
     await new Promise(r => setTimeout(r, 200));
     const { valoreInData } = leggiRighe(doc);
