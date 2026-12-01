@@ -85,7 +85,7 @@ function leggiRighe(doc) {
     const cella = [...doc.querySelectorAll("#lenzuolo [data-cella]")].find(c => c.dataset.cella === 'q2|2027-03-04');
     cella.click();
     const bottoni = [...doc.querySelectorAll(".menu-causale button")].map(b => b.dataset.c);
-    ok(bottoni.includes('L') && bottoni.includes('Mis') && bottoni.includes('M') && bottoni.includes('R'), "(A8) menu con L, Mis, M, R");
+    ok(bottoni.includes('L') && bottoni.includes('Mis') && bottoni.includes('M') && bottoni.includes('R') && bottoni.includes('1') && bottoni.includes('2') && bottoni.includes('A1') && bottoni.includes('A2'), "(A8) menu con L, Mis, M, R, 1, 2, A1, A2");
     ok(!bottoni.includes('SO') && !bottoni.includes('RP'), "(A8b) menu senza SO e RP");
 
     // prima dell'inserimento di una causale il banner NON appare
@@ -150,6 +150,18 @@ function leggiRighe(doc) {
     doc.querySelector("#ext-del").click();
     await new Promise(r => setTimeout(r, 100));
     ok(!doc.querySelector("#lenzuolo tr.rinforzo-sep"), "(A15) riga rinforzo rimossa dopo l'eliminazione");
+
+    // causali neutre (1, 2, A1, A2): non alterano ALCUN conteggio
+    const cellaQ5 = [...doc.querySelectorAll("#lenzuolo [data-cella]")].find(c => c.dataset.cella === 'q5|2027-03-04');
+    cellaQ5.click();
+    const btn1 = [...doc.querySelectorAll(".menu-causale button")].find(b => b.dataset.c === '1');
+    ok(!!btn1, "(A22) menu con opzione 1 (vigile prima)");
+    if (btn1) btn1.click();
+    await new Promise(r => setTimeout(r, 100));
+    const ptN = valoreInData("PERSONALE IN TURNO", '2027-03-04');
+    ok(ptN && Number(ptN.txt) === 1, "(A23) con causale 1 su q5: PERSONALE IN TURNO 04/03 resta 1, trovato " + (ptN && ptN.txt));
+    const autN = valoreInData("AUTISTI 3°/4° IN SEDE", '2027-03-04');
+    ok(autN && Number(autN.txt) === 1 && autN.cls.includes("critico"), "(A24) con causale 1 su q5: AUTISTI resta 1 e rosso (sotto 2), trovato " + (autN && autN.txt));
   }
 
   /* ---------- scenario B: SOGLIA_AUTISTI_MIN = 5 (bundle variante) ---------- */

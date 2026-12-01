@@ -1,6 +1,6 @@
 // Interfaccia utente: pagina principale (Personale) e pagina Presenze (lenzuolo).
 // Versione Portogruaro: un solo PC, niente sincronizzazione, niente Sala Operativa.
-import { APP_VERSION, CAUSALI, SLOT, SLOT_COLOR, GRADI, GRADO_ORDER, AUTISTA, SPEC_FIELDS, MESI, SOGLIA_AUTISTI_MIN, BACKUP_PROMEMORIA_SETTIMANE } from "./config.js";
+import { APP_VERSION, CAUSALI, CAUSALI_NEUTRE, SLOT, SLOT_COLOR, GRADI, GRADO_ORDER, AUTISTA, SPEC_FIELDS, MESI, SOGLIA_AUTISTI_MIN, BACKUP_PROMEMORIA_SETTIMANE } from "./config.js";
 import * as store from "./store.js";
 import * as lock from "./lock.js";
 import { turniAnno, attivoIn, rpEffettivo, valoreCella, isoToIt, todayIso, cellKey } from "./engine.js";
@@ -40,6 +40,7 @@ export function init() {
   };
   $("#btn-rinforzo").addEventListener("click", () => apriRinforzi());
   $("#btn-rinforzo-elimina").addEventListener("click", () => apriRinforziElimina());
+  $("#btn-stampa").addEventListener("click", () => apriStampa());
   function apriRipristina() {
     const lista = store.listaSnapshots();
     $("#form-persona").innerHTML = `
@@ -193,14 +194,15 @@ function renderHome() {
 function presentePersona(s, p, t, cmap, extIds) {
   const c = cmap[cellKey(p.id, t.date)] || "";
   if (c === "R") return true;
-  if (c !== "") return false;
+  // le causali neutre (1, 2, A1, A2) non alterano i conteggi: come cella vuota
+  if (c !== "" && !CAUSALI_NEUTRE.includes(c)) return false;
   const rp = extIds.has(p.id) ? (p.rp || "") : rpEffettivo(s, p.id, t.date);
   return rp !== t.slot;
 }
 // presenza in SEDE: come sopra ma chi e' in rinforzo (R) lavora altrove
 function presenteSedePersona(s, p, t, cmap, extIds) {
   const c = cmap[cellKey(p.id, t.date)] || "";
-  if (c !== "") return false;
+  if (c !== "" && !CAUSALI_NEUTRE.includes(c)) return false;
   const rp = extIds.has(p.id) ? (p.rp || "") : rpEffettivo(s, p.id, t.date);
   return rp !== t.slot;
 }
@@ -472,6 +474,74 @@ function apriRinforziElimina() {
       alert(`Eliminat${sel.length === 1 ? "o 1 rinforzo" : "i " + sel.length + " rinforzi"}.`);
     }
   };
+}
+
+/* ---------------- STAMPA: un foglio A4 per ogni mese selezionato ---------------- */
+
+function apriStampa() {
+  const a = anno();
+  $("#form-persona").innerHTML = `
+    <h3>Stampa lenzuolo mensile (A4)</h3>
+    <p class="aiuto">Spunta i mesi da stampare (anno ${a}): ogni mese viene impaginato su un proprio foglio A4,
+    con intestazione, nominativi a sinistra, colonne solo di quel mese e a destra il riepilogo L / L estive / R.</p>
+    <div class="canc-lista">
+      ${MESI.map((m, i) => `<label class="canc-riga"><input type="checkbox" class="stampa-mese" value="${String(i + 1).padStart(2, "0")}"> ${m} ${a}</label>`).join("")}
+    </div>
+    <div class="azioni-form">
+      <button id="stampa-ok" class="verde">Stampa i mesi selezionati</button>
+      <button id="fp-annulla">Annulla</button>
+    </div>`;
+  $("#modale").style.display = "flex";
+  $("#fp-annulla").onclick = chiudiModale;
+  $("#stampa-ok").onclick = () => {
+    const sel = [...$("#form-persona").querySelectorAll(".stampa-mese:checked")].map(b => b.value);
+    if (!sel.length) { alert("Seleziona almeno un mese."); return; }
+    chiudiModale();
+    stampaMesi(sel);
+  };
+}
+
+function stampaMesi(mesiSel) {
+  const s = store.getState();
+  const a = anno();
+  const turni = turniAnno(a);
+  const cmap = store.mappaCausali(a);
+  const inizioAnno = `${a}-01-01`, fineAnno = `${a}-12-31`;
+  const persone = ordinaPersone(s.personale.filter(p => (!p.dal || p.dal <= fineAnno) && (!p.al || p.al >= inizioAnno)));
+  const esterni = store.rinforziAttivi();
+  const extIds = new Set(esterni.map(e => e.id));
+  const mesiEstivi = [`${a}-06`, `${a}-07`, `${a}-08`, `${a}-09`];
+  let area = document.getElementById("area-stampa");
+  if (!area) { area = document.createElement("div"); area.id = "area-stampa"; document.body.appendChild(area); }
+  let html = "";
+  for (const mm of mesiSel) {
+    const mese = `${a}-${mm}`;
+    const turniMese = turni.filter(t => t.month === mese);
+    let h = `<div class="foglio-stampa"><h2>Turnario TA — Portogruaro — Presenze ${MESI[Number(mm) - 1]} ${a}</h2>
+      <table><thead><tr><th>Persona</th><th>Grado</th><th>Aut</th><th>RP</th>
+      ${turniMese.map(t => `<th>${Number(t.date.slice(8))} ${t.phase} ${t.slot}</th>`).join("")}
+      <th>L</th><th>L estive</th><th>R</th></tr></thead><tbody>`;
+    for (const p of [...persone, ...esterni]) {
+      const isExt = extIds.has(p.id);
+      let totL = 0, totR = 0, totLE = 0;
+      h += `<tr><td class="nome">${isExt ? "▸ " : ""}${p.cognome} ${p.nome}</td><td>${p.grado || ""}</td><td>${p.autista || ""}</td><td>${isExt ? (p.rp || "") : rpEffettivo(s, p.id, mese + "-01")}</td>`;
+      for (const t of turniMese) {
+        let v = isExt ? (cmap[cellKey(p.id, t.date)] || "") : valoreCella(s, p, t, cmap);
+        if (isExt && !v && p.rp && t.slot === p.rp) v = "RP";
+        if (!isExt) {
+          const c = cmap[cellKey(p.id, t.date)] || "";
+          if (c === "L") { totL++; if (mesiEstivi.includes(mese)) totLE++; }
+          if (c === "R") totR++;
+        }
+        h += `<td class="v-${v}">${v === "RP" ? "RP" : v}</td>`;
+      }
+      h += `<td>${totL}</td><td>${totLE}</td><td>${totR}</td></tr>`;
+    }
+    h += "</tbody></table></div>";
+    html += h;
+  }
+  area.innerHTML = html;
+  window.print();
 }
 
 function apriCambioRp() {

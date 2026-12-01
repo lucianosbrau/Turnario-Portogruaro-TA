@@ -134,6 +134,30 @@ async function avviaConData(bundle, anno, mese, giorno) {
   ok(JSON.stringify(json.causali[2027][0]).includes('L'), "(3b) le causali sono nel backup");
   ok(!!window.localStorage.getItem('turnario-pg-v1-ultimo-backup'), "(3c) il backup JSON registra la data (promemoria)");
 
+  // 5) stampa mensile A4: finestra con 12 mesi, un foglio A4 per ogni mese selezionato
+  let printCalls = 0;
+  window.print = () => { printCalls++; };
+  doc.querySelector("#btn-stampa").click();
+  await new Promise(r => setTimeout(r, 50));
+  const checkboxes = [...doc.querySelectorAll(".stampa-mese")];
+  ok(checkboxes.length === 12, "(5) finestra stampa con i 12 mesi");
+  checkboxes.forEach(c => c.checked = true);
+  doc.querySelector("#stampa-ok").click();
+  await new Promise(r => setTimeout(r, 100));
+  let fogli = [...doc.querySelectorAll("#area-stampa .foglio-stampa")];
+  ok(fogli.length === 12 && printCalls === 1, "(5b) 12 mesi selezionati -> 12 fogli A4, una sola stampa");
+  ok(fogli[0].textContent.includes("Gennaio 2027") && fogli[0].textContent.includes("ROSSI"), "(5c) foglio con intestazione mese/anno e nominativi");
+  ok(fogli[0].querySelectorAll("thead th").length >= 4 + 10, "(5d) colonne Persona/Grado/Aut/RP + giorni del mese + riepilogo L/L estive/R");
+  doc.querySelector("#btn-stampa").click();
+  await new Promise(r => setTimeout(r, 50));
+  [...doc.querySelectorAll(".stampa-mese")].forEach(c => c.checked = false);
+  doc.querySelector('.stampa-mese[value="01"]').checked = true;
+  doc.querySelector('.stampa-mese[value="03"]').checked = true;
+  doc.querySelector("#stampa-ok").click();
+  await new Promise(r => setTimeout(r, 100));
+  fogli = [...doc.querySelectorAll("#area-stampa .foglio-stampa")];
+  ok(fogli.length === 2 && fogli[0].textContent.includes("Gennaio 2027") && fogli[1].textContent.includes("Marzo 2027"), "(5e) 2 mesi selezionati -> 2 fogli (Gennaio, Marzo)");
+
   // 4) guard: un backup VUOTO non sovrascrive un archivio pieno (store ESM)
   const shim = {};
   globalThis.localStorage = {

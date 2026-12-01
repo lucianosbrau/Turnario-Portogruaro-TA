@@ -63,7 +63,12 @@ ok(ui.includes("SOGLIA_AUTISTI_MIN"), "(4j) la riga AUTISTI usa la soglia di con
 ok(/SOGLIA_AUTISTI_MIN\s*=\s*2/.test(config), "(4k) SOGLIA_AUTISTI_MIN = 2 (deciso col committente)");
 ok(/\bMis\s*:/.test(causaliBlock), "(4l) causale Mis (missione) presente in CAUSALI");
 ok(/\bM\s*:/.test(causaliBlock), "(4l2) causale M (malattia) presente in CAUSALI");
-ok(html.includes('class="lg c-Mis"') && html.includes('class="lg c-M"'), "(4m) legenda Mis e M nella pagina Presenze");
+for (const c of ['"1"', '"2"', "A1", "A2"]) {
+  ok(causaliBlock.includes(c + ":"), "(4l3) causale neutra " + c + " in CAUSALI");
+}
+ok(/CAUSALI_NEUTRE\s*=\s*\[.*"1".*"2".*"A1".*"A2".*\]/.test(config), "(4l4) CAUSALI_NEUTRE = [1, 2, A1, A2] (fuori dai conteggi)");
+ok(ui.includes("CAUSALI_NEUTRE"), "(4l5) ui.js usa CAUSALI_NEUTRE nei conteggi");
+ok(html.includes('class="lg c-Mis"') && html.includes('class="lg c-M"') && html.includes('class="lg c-1"') && html.includes('class="lg c-A2"'), "(4m) legenda con tutte le causali nella pagina Presenze");
 
 // (5) menu causali di Presenze: solo le causali di CAUSALI meno RP (niente SO)
 const menu = /function menuCausale[\s\S]*?\nfunction /.exec(ui) || ["", ""];
