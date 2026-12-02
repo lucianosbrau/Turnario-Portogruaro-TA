@@ -4,9 +4,23 @@ Documento operativo per chiunque riprenda lo sviluppo dell'app. Contiene le
 decisioni prese, i punti aperti col committente, l'architettura e le convenzioni
 di rilascio. Aggiornarlo a ogni modifica importante.
 
-Ultima versione pubblica: **1.5.0** (PR #1–#4 merged su main). In sviluppo: **1.7.0** (PR #6 + PR #7).
+Ultima versione pubblica: **1.7.0** (PR #1–#4, #6, #7 merged su main). In sviluppo: **1.8.0**.
 
-## Verbale di release 1.7.0 (in PR #7, ramo basato su PR #6)
+## Verbale di release 1.8.0 (in PR #8)
+
+- **Export Excel con selezione mesi**: la finestra "Esporta / Copia di sicurezza"
+  ora ha i 12 mesi da spuntare (tutti spuntati di default = anno intero);
+  "Esporta Excel" include solo i mesi selezionati. La copia JSON resta sempre completa.
+- **Stampa con riempimento e conteggi**: i fogli A4 ora hanno le celle colorate
+  come nel lenzuolo in caso di causale (print-color-adjust: exact) e in fondo
+  le righe di conteggio PERSONALE IN TURNO e AUTISTI 3°/4° IN SEDE (rossa sotto
+  soglia 2), calcolate come nel lenzuolo (rinforzi contati solo con RM).
+- **Versione**: `APP_VERSION = "1.8.0"` + `CACHE = "turnario-pg-v1.8.0"`.
+- **Come verificato**: `sh test/run.sh` → `TUTTE LE SUITE PASSATE` (169 PASS,
+  exit 0): export solo Marzo (niente 2027-01/2027-06 nell'XML), stampa Giugno
+  con cella v-L e righe di conteggio.
+
+## Verbale di release 1.7.0 (merged in PR #7)
 
 - **Causale RM (Rinforzo Mestre)**: in `CAUSALI`, legenda, colori. Regola del
   committente: il **personale di rinforzo aggiunto col pulsante NON rientra in

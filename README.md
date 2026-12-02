@@ -42,7 +42,10 @@ esiste. Sito pubblicato: GitHub Pages da `main`.
     il rinforzo non rientra in alcun conteggio; con RM sì.
   - Pulsante **Stampa**: scegli i mesi da stampare — ogni mese esce su un proprio
     foglio A4 (intestazione, nominativi a sinistra, colonne del mese, riepilogo
-    L / L estive / R a destra).
+    L / L estive / R a destra, celle colorate in caso di causale e in basso le
+    righe di conteggio PERSONALE IN TURNO e AUTISTI 3°/4° IN SEDE).
+  - **Esporta Excel**: dalla stessa finestra scegli i mesi da includere (di default
+    tutto l'anno); la copia di sicurezza JSON resta sempre completa.
     Ogni azione su una cella è registrata con data e ora: passando col mouse
     sulla cella e fermandosi mezzo secondo appare la nota con il riepilogo
     delle azioni fatte su quella cella.

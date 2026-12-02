@@ -120,6 +120,18 @@ async function avviaConData(bundle, anno, mese, giorno) {
   ok(testo.includes('ROSSI') && testo.includes('VERDI'), "(2e) i nominativi ci sono");
   ok(/>L</.test(testo), "(2f) la causale L del 01/06 e' nel file");
   ok(testo.includes('PERSONALE IN TURNO'), "(2g) riga di conteggio PERSONALE IN TURNO esportata");
+
+  // 2h) selezione dei mesi anche nell'export Excel (come nella stampa)
+  doc.querySelector("#btn-export").click();
+  await new Promise(r => setTimeout(r, 50));
+  const expMesi = [...doc.querySelectorAll(".exp-mese")];
+  ok(expMesi.length === 12, "(2h) finestra export con i 12 mesi da spuntare");
+  expMesi.forEach(c => c.checked = false);
+  doc.querySelector('.exp-mese[value="03"]').checked = true;
+  doc.querySelector("#exp-ok").click();
+  await new Promise(r => setTimeout(r, 400));
+  const testoMarzo = await blobCatturato.text();
+  ok(testoMarzo.includes("2027-03") && !testoMarzo.includes("2027-01") && !testoMarzo.includes("2027-06"), "(2i) export solo Marzo: c'è 2027-03, non 2027-01 né 2027-06");
   ok(testo.includes('AUTISTI 3°/4° IN SEDE'), "(2h) riga di conteggio AUTISTI 3°/4° IN SEDE esportata");
   ok(!testo.includes('ASSENZE TOTALI') && !testo.includes('SO115'), "(2i) le vecchie righe di conteggio NON sono esportate");
   ok(testo.includes('L estive'), "(2j) colonne TOT L / L estive / R esportate");
@@ -157,6 +169,19 @@ async function avviaConData(bundle, anno, mese, giorno) {
   await new Promise(r => setTimeout(r, 100));
   fogli = [...doc.querySelectorAll("#area-stampa .foglio-stampa")];
   ok(fogli.length === 2 && fogli[0].textContent.includes("Gennaio 2027") && fogli[1].textContent.includes("Marzo 2027"), "(5e) 2 mesi selezionati -> 2 fogli (Gennaio, Marzo)");
+
+  // 5f) stampa con riempimento celle (causale) e righe di conteggio come nel lenzuolo
+  doc.querySelector("#btn-stampa").click();
+  await new Promise(r => setTimeout(r, 50));
+  [...doc.querySelectorAll(".stampa-mese")].forEach(c => c.checked = false);
+  doc.querySelector('.stampa-mese[value="06"]').checked = true;
+  doc.querySelector("#stampa-ok").click();
+  await new Promise(r => setTimeout(r, 100));
+  fogli = [...doc.querySelectorAll("#area-stampa .foglio-stampa")];
+  ok(fogli.length === 1 && fogli[0].textContent.includes("Giugno 2027"), "(5f) stampa solo Giugno -> 1 foglio");
+  ok(!!fogli[0].querySelector("td.v-L"), "(5g) cella con causale L riempita (classe v-L) come nel lenzuolo");
+  ok(fogli[0].textContent.includes("PERSONALE IN TURNO") && fogli[0].textContent.includes("AUTISTI 3°/4° IN SEDE"), "(5h) righe di conteggio in basso come nel lenzuolo");
+  ok(!!fogli[0].querySelector("tr.conteggio"), "(5i) righe di conteggio con classe conteggio");
 
   // 4) guard: un backup VUOTO non sovrascrive un archivio pieno (store ESM)
   const shim = {};

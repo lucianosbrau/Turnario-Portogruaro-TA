@@ -541,6 +541,25 @@ function stampaMesi(mesiSel) {
       }
       h += `<td>${totL}</td><td>${totLE}</td><td>${totR}</td></tr>`;
     }
+    // righe di conteggio come nel lenzuolo: PERSONALE IN TURNO e AUTISTI 3°/4° in sede
+    const tutti = [...persone, ...esterni];
+    const righeConteggio = [
+      { etichetta: "PERSONALE IN TURNO", fn: (p, t) => presentePersona(s, p, t, cmap, extIds), critico: null },
+      { etichetta: "AUTISTI 3°/4° IN SEDE",
+        fn: (p, t) => (p.autista === "3°" || p.autista === "4°") && presenteSedePersona(s, p, t, cmap, extIds),
+        critico: (n, tot) => SOGLIA_AUTISTI_MIN != null && tot > 0 && n < SOGLIA_AUTISTI_MIN },
+    ];
+    for (const rc of righeConteggio) {
+      let h2 = `<tr class="conteggio"><td colspan="4">${rc.etichetta}</td>`;
+      for (const t of turniMese) {
+        let n = 0, tot = 0;
+        for (const p of tutti) { if (attivoIn(p, t.date)) { tot++; if (rc.fn(p, t)) n++; } }
+        const crit = rc.critico ? rc.critico(n, tot) : false;
+        h2 += `<td class="${crit ? "critico" : ""}">${n}</td>`;
+      }
+      h2 += `<td colspan="3"></td></tr>`;
+      h += h2;
+    }
     h += "</tbody></table></div>";
     html += h;
   }
@@ -601,6 +620,11 @@ function esporta() {
     (file .xml apribile da Excel con il lenzuolo, le causali e le righe di conteggio).
     <b>Copia di sicurezza JSON</b>: il backup completo di tutto l'archivio, da usare con Importa
     e da tenere al sicuro (anche su una cartella di rete, se esiste).</p>
+    <h4>Mesi da includere nell'Excel (anno ${anno()})</h4>
+    <div class="canc-lista">
+      ${MESI.map((m, i) => `<label class="canc-riga"><input type="checkbox" class="exp-mese" value="${String(i + 1).padStart(2, "0")}" checked> ${m} ${anno()}</label>`).join("")}
+    </div>
+    <p class="aiuto">La copia di sicurezza JSON resta sempre completa (tutti i mesi).</p>
     <div class="azioni-form">
       <button id="exp-ok" class="verde">Esporta Excel</button>
       <button id="exp-json">Copia di sicurezza JSON</button>
@@ -609,7 +633,9 @@ function esporta() {
   $("#modale").style.display = "flex";
   $("#fp-annulla").onclick = chiudiModale;
   $("#exp-ok").onclick = () => {
-    const xml = esportaExcel();
+    const sel = [...$("#form-persona").querySelectorAll(".exp-mese:checked")].map(b => b.value);
+    if (!sel.length) { alert("Seleziona almeno un mese per l'export Excel."); return; }
+    const xml = esportaExcel(sel);
     const blob = new Blob([xml], { type: "application/xml" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -640,10 +666,12 @@ function grpcell(v) {
   return `<Cell><Data ss:Type="${isNum ? "Number" : "String"}">${xmlEsc(v)}</Data></Cell>`;
 }
 
-function esportaExcel() {
+function esportaExcel(mesiSel) {
   const s = store.getState();
   const a = anno();
-  const turni = turniAnno(a);
+  const turniAll = turniAnno(a);
+  // solo i mesi selezionati (default: tutto l'anno)
+  const turni = (mesiSel && mesiSel.length) ? turniAll.filter(t => mesiSel.includes(t.month.slice(5))) : turniAll;
   const cmap = store.mappaCausali(a);
   const oggi = todayIso();
   const mesi = [];
