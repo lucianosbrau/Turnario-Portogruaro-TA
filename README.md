@@ -36,8 +36,10 @@ esiste. Sito pubblicato: GitHub Pages da `main`.
     intestazioni sticky, colonne colorate per salto turno (palette Excel).
   - Le celle RP (riposo) sono calcolate dal salto turno. Clicca una cella per
     assegnare una causale: **L** (licenza), **Mis** (missione), **M** (malattia), **R** (rinforzo),
-    **1** (vigile prima), **2** (vigile botte), **A1** (autista prima), **A2** (autista botte).
-    Le causali 1/2/A1/A2 sono "neutre": non alterano alcun conteggio.
+    **1** (vigile prima), **2** (vigile botte), **A1** (autista prima), **A2** (autista botte),
+    **RM** (rinforzo Mestre). Le causali 1/2/A1/A2 sono "neutre": non alterano
+    alcun conteggio. **RM** serve sulle righe del personale di rinforzo: senza RM
+    il rinforzo non rientra in alcun conteggio; con RM sì.
   - Pulsante **Stampa**: scegli i mesi da stampare — ogni mese esce su un proprio
     foglio A4 (intestazione, nominativi a sinistra, colonne del mese, riepilogo
     L / L estive / R a destra).
