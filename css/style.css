@@ -196,7 +196,21 @@ button.ripristina { color: #b3261e; }
   .foglio-stampa table { border-collapse: collapse; width: 100%; font-size: 8pt; table-layout: fixed; }
   .foglio-stampa th, .foglio-stampa td { border: 1px solid #000; padding: 1px 2px; text-align: center; overflow: hidden; }
   .foglio-stampa td.nome { text-align: left; font-weight: 700; }
-  .foglio-stampa td.v-RP { font-weight: 700; }
+  /* riempimento celle come nel lenzuolo (in caso di causale) */
+  .foglio-stampa th, .foglio-stampa td { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .foglio-stampa td.v-RP { background: #ffe08a; font-weight: 700; }
+  .foglio-stampa td.v-L { background: #c8e6c9; }
+  .foglio-stampa td.v-Mis { background: #bbdefb; }
+  .foglio-stampa td.v-M { background: #ffcdd2; }
+  .foglio-stampa td.v-R { background: #d3eef1; }
+  .foglio-stampa td.v-RM { background: #c5cae9; }
+  .foglio-stampa td.v-1 { background: #f8bbd0; }
+  .foglio-stampa td.v-2 { background: #e1bee7; }
+  .foglio-stampa td.v-A1 { background: #ffe082; }
+  .foglio-stampa td.v-A2 { background: #ffcc80; }
+  /* righe di conteggio in basso, come nel lenzuolo */
+  .foglio-stampa tr.conteggio td { background: #eceff1; font-weight: 700; }
+  .foglio-stampa td.critico { background: #ffcdd2 !important; color: #b3261e; }
 }
 
 /* ---------- nota cella (hover con riepilogo azioni) ---------- */
