@@ -1,7 +1,7 @@
 // Configurazione dell'applicazione.
 // Le due costanti APP_VERSION e la CACHE in sw.js vanno aggiornate insieme
 // a ogni modifica importante (il collaudo statico verifica la coppia).
-export const APP_VERSION = "1.5.0";
+export const APP_VERSION = "1.6.0";
 
 // Anno di default al primo avvio (cambiabile in alta pagina e memorizzato).
 // PROVVISORIO: da confermare col committente (a Mestre e' 2027).
@@ -15,15 +15,23 @@ export const ANCHOR_PHASE = "D";
 
 // Causali disponibili nelle celle del lenzuolo.
 // "RP" non viene digitata: la app la calcola dal salto turno.
-// Elenco Portogruaro deciso col committente: L, Mis, M, R, RP.
+// Elenco Portogruaro deciso col committente: L, Mis, M, R, 1, 2, A1, A2, RP.
 // Nessuna causale SO: la Sala Operativa non esiste in questa versione.
 export const CAUSALI = {
+  "1": { label: "Vigile prima",   colore: "#f8bbd0" },
+  "2": { label: "Vigile botte",   colore: "#e1bee7" },
+  A1:  { label: "Autista prima",  colore: "#ffe082" },
+  A2:  { label: "Autista botte",  colore: "#ffcc80" },
   L:   { label: "Licenza",              colore: "#2e7d32" },
   Mis: { label: "Missione",             colore: "#1565c0" },
   M:   { label: "Malattia",             colore: "#c62828" },
   R:   { label: "Rinforzo",             colore: "#00838f" },
   RP:  { label: "Riposo (salto turno)", colore: "#694100" },
 };
+
+// Causali "neutre": marcano un servizio (prima/botte) ma NON alterano alcun
+// conteggio: la persona resta contata come se la cella fosse vuota.
+export const CAUSALI_NEUTRE = ["1", "2", "A1", "A2"];
 
 // Soglia di allarme della riga "AUTISTI 3°/4° IN SEDE" a fondo lenzuolo:
 // sotto il valore la cella diventa rossa e scatta il banner delle criticita'.

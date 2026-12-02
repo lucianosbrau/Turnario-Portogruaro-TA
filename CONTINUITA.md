@@ -4,9 +4,29 @@ Documento operativo per chiunque riprenda lo sviluppo dell'app. Contiene le
 decisioni prese, i punti aperti col committente, l'architettura e le convenzioni
 di rilascio. Aggiornarlo a ogni modifica importante.
 
-Ultima versione pubblica: **1.4.0** (PR #1, #2, #3 merged su main). In sviluppo: **1.5.0**.
+Ultima versione pubblica: **1.5.0** (PR #1–#4 merged su main). In sviluppo: **1.6.0**.
 
-## Verbale di release 1.5.0 (in PR #4)
+## Verbale di release 1.6.0 (in PR #6)
+
+- **Causali neutre 1 / 2 / A1 / A2** (Vigile prima, Vigile botte, Autista prima,
+  Autista botte): in `CAUSALI` + `CAUSALI_NEUTRE`; **non alterano alcun conteggio**
+  (PERSONALE IN TURNO e AUTISTI le trattano come cella vuota) — testato.
+- **Pulsante "Stampa"** in pagina Presenze: finestra con i 12 mesi da spuntare;
+  ogni mese è impaginato su un proprio foglio A4 (page-break), con intestazione
+  "Turnario TA — Portogruaro — Presenze <mese> <anno>", nominativi a sinistra,
+  colonne solo del mese e a destra il riepilogo L / L estive / R. Una stampa per
+  turno di stampa, un foglio per mese selezionato.
+- **Versione**: `APP_VERSION = "1.6.0"` + `CACHE = "turnario-pg-v1.6.0"`.
+- **Come verificato**: `sh test/run.sh` → `TUTTE LE SUITE PASSATE`, con test su
+  menu/legenda nuove causali, conteggi invariati con causale 1, e stampa
+  (12 mesi → 12 fogli; 2 mesi → 2 fogli; una sola window.print).
+- Nota per il committente: i dati dell'app (causali, cambi RP, eccezioni) restano
+  nel browser del PC e NON vengono toccati dagli aggiornamenti della PWA; a ogni
+  cambio versione l'archivio precedente viene archiviato in una copia interna.
+  L'unico rischio e' la cache del browser cancellata: da qui il backup JSON
+  (promemoria mensual + popup primi 7 giorni).
+
+## Verbale di release 1.5.0 (merged in PR #4)
 
 - **Causale M (malattia)** aggiunta a `CAUSALI` (colore #c62828) e in legenda:
   conta come assenza (come L/Mis), non in sede. Menu cella e causale-su-periodo

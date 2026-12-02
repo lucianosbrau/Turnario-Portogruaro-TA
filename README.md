@@ -35,7 +35,12 @@ esiste. Sito pubblicato: GitHub Pages da `main`.
   - Tutto l'anno in orizzontale, 12 mesi in fila, nomi fissi a sinistra,
     intestazioni sticky, colonne colorate per salto turno (palette Excel).
   - Le celle RP (riposo) sono calcolate dal salto turno. Clicca una cella per
-    assegnare una causale: **L** (licenza), **Mis** (missione), **M** (malattia), **R** (rinforzo).
+    assegnare una causale: **L** (licenza), **Mis** (missione), **M** (malattia), **R** (rinforzo),
+    **1** (vigile prima), **2** (vigile botte), **A1** (autista prima), **A2** (autista botte).
+    Le causali 1/2/A1/A2 sono "neutre": non alterano alcun conteggio.
+  - Pulsante **Stampa**: scegli i mesi da stampare — ogni mese esce su un proprio
+    foglio A4 (intestazione, nominativi a sinistra, colonne del mese, riepilogo
+    L / L estive / R a destra).
     Ogni azione su una cella è registrata con data e ora: passando col mouse
     sulla cella e fermandosi mezzo secondo appare la nota con il riepilogo
     delle azioni fatte su quella cella.
