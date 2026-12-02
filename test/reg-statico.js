@@ -68,6 +68,9 @@ for (const c of ['"1"', '"2"', "A1", "A2"]) {
 }
 ok(/CAUSALI_NEUTRE\s*=\s*\[.*"1".*"2".*"A1".*"A2".*\]/.test(config), "(4l4) CAUSALI_NEUTRE = [1, 2, A1, A2] (fuori dai conteggi)");
 ok(ui.includes("CAUSALI_NEUTRE"), "(4l5) ui.js usa CAUSALI_NEUTRE nei conteggi");
+ok(/\bRM\s*:/.test(causaliBlock), "(4l6) causale RM (rinforzo Mestre) in CAUSALI");
+ok(html.includes('class="lg c-RM"'), "(4m2) legenda RM nella pagina Presenze");
+ok(ui.includes('"RM"') && ui.includes("extIds.has(p.id)"), "(4n) ui.js: il rinforzo esterno conta SOLO con causale RM");
 ok(html.includes('class="lg c-Mis"') && html.includes('class="lg c-M"') && html.includes('class="lg c-1"') && html.includes('class="lg c-A2"'), "(4m) legenda con tutte le causali nella pagina Presenze");
 
 // (5) menu causali di Presenze: solo le causali di CAUSALI meno RP (niente SO)

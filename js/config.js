@@ -1,7 +1,7 @@
 // Configurazione dell'applicazione.
 // Le due costanti APP_VERSION e la CACHE in sw.js vanno aggiornate insieme
 // a ogni modifica importante (il collaudo statico verifica la coppia).
-export const APP_VERSION = "1.6.0";
+export const APP_VERSION = "1.7.0";
 
 // Anno di default al primo avvio (cambiabile in alta pagina e memorizzato).
 // PROVVISORIO: da confermare col committente (a Mestre e' 2027).
@@ -26,6 +26,7 @@ export const CAUSALI = {
   Mis: { label: "Missione",             colore: "#1565c0" },
   M:   { label: "Malattia",             colore: "#c62828" },
   R:   { label: "Rinforzo",             colore: "#00838f" },
+  RM:  { label: "Rinforzo Mestre",      colore: "#283593" },
   RP:  { label: "Riposo (salto turno)", colore: "#694100" },
 };
 

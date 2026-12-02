@@ -4,7 +4,19 @@ Documento operativo per chiunque riprenda lo sviluppo dell'app. Contiene le
 decisioni prese, i punti aperti col committente, l'architettura e le convenzioni
 di rilascio. Aggiornarlo a ogni modifica importante.
 
-Ultima versione pubblica: **1.5.0** (PR #1–#4 merged su main). In sviluppo: **1.6.0**.
+Ultima versione pubblica: **1.5.0** (PR #1–#4 merged su main). In sviluppo: **1.7.0** (PR #6 + PR #7).
+
+## Verbale di release 1.7.0 (in PR #7, ramo basato su PR #6)
+
+- **Causale RM (Rinforzo Mestre)**: in `CAUSALI`, legenda, colori. Regola del
+  committente: il **personale di rinforzo aggiunto col pulsante NON rientra in
+  alcun conteggio** (PERSONALE IN TURNO, AUTISTI, export), **a meno che la sua
+  cella non abbia RM** — con RM il rinforzo viene contato. Testato: senza RM
+  14/07 resta 4, con RM su cella del rinforzo diventa 5.
+- Include anche il test di regressione M (autista in malattia non contato) della
+  PR #5, che viene chiusa come inclusa qui.
+- **Versione**: `APP_VERSION = "1.7.0"` + `CACHE = "turnario-pg-v1.7.0"`.
+- **Come verificato**: `sh test/run.sh` → `TUTTE LE SUITE PASSATE` (163 PASS, exit 0).
 
 ## Verbale di release 1.6.0 (in PR #6)
 

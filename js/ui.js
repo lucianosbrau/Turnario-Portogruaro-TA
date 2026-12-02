@@ -193,17 +193,21 @@ function renderHome() {
 // presenza, le altre causali no, cella vuota = presente se non e' il giorno di RP
 function presentePersona(s, p, t, cmap, extIds) {
   const c = cmap[cellKey(p.id, t.date)] || "";
+  // il personale di rinforzo (esterno) NON rientra nei conteggi,
+  // a meno che la cella non abbia la causale RM (Rinforzo Mestre)
+  if (extIds.has(p.id)) return c === "RM";
   if (c === "R") return true;
   // le causali neutre (1, 2, A1, A2) non alterano i conteggi: come cella vuota
   if (c !== "" && !CAUSALI_NEUTRE.includes(c)) return false;
-  const rp = extIds.has(p.id) ? (p.rp || "") : rpEffettivo(s, p.id, t.date);
+  const rp = rpEffettivo(s, p.id, t.date);
   return rp !== t.slot;
 }
 // presenza in SEDE: come sopra ma chi e' in rinforzo (R) lavora altrove
 function presenteSedePersona(s, p, t, cmap, extIds) {
   const c = cmap[cellKey(p.id, t.date)] || "";
+  if (extIds.has(p.id)) return c === "RM";
   if (c !== "" && !CAUSALI_NEUTRE.includes(c)) return false;
-  const rp = extIds.has(p.id) ? (p.rp || "") : rpEffettivo(s, p.id, t.date);
+  const rp = rpEffettivo(s, p.id, t.date);
   return rp !== t.slot;
 }
 

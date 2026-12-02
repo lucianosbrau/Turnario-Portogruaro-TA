@@ -85,7 +85,7 @@ function leggiRighe(doc) {
     const cella = [...doc.querySelectorAll("#lenzuolo [data-cella]")].find(c => c.dataset.cella === 'q2|2027-03-04');
     cella.click();
     const bottoni = [...doc.querySelectorAll(".menu-causale button")].map(b => b.dataset.c);
-    ok(bottoni.includes('L') && bottoni.includes('Mis') && bottoni.includes('M') && bottoni.includes('R') && bottoni.includes('1') && bottoni.includes('2') && bottoni.includes('A1') && bottoni.includes('A2'), "(A8) menu con L, Mis, M, R, 1, 2, A1, A2");
+    ok(bottoni.includes('L') && bottoni.includes('Mis') && bottoni.includes('M') && bottoni.includes('R') && bottoni.includes('RM') && bottoni.includes('1') && bottoni.includes('2') && bottoni.includes('A1') && bottoni.includes('A2'), "(A8) menu con L, Mis, M, R, RM, 1, 2, A1, A2");
     ok(!bottoni.includes('SO') && !bottoni.includes('RP'), "(A8b) menu senza SO e RP");
 
     // prima dell'inserimento di una causale il banner NON appare
@@ -139,7 +139,16 @@ function leggiRighe(doc) {
     const extId = (JSON.parse(window.localStorage.getItem('turnario-pg-v1')).rinforzi[0] || {}).id;
     ok(!!doc.querySelector(`#lenzuolo [data-cella="${extId}|2027-03-04"]`), "(A12b) celle del rinforzo cliccabili");
     const pt2 = valoreInData("PERSONALE IN TURNO", '2027-07-14');
-    ok(pt2 && Number(pt2.txt) === 5, "(A13) il rinforzo conta in PERSONALE IN TURNO (14/07 = 5), trovato " + (pt2 && pt2.txt));
+    ok(pt2 && Number(pt2.txt) === 4, "(A13) rinforzo SENZA causale NON contato: PERSONALE IN TURNO 14/07 = 4, trovato " + (pt2 && pt2.txt));
+    // con la causale RM sulla cella del rinforzo, rientra nel conteggio
+    const cellaExt = [...doc.querySelectorAll("#lenzuolo [data-cella]")].find(c => c.dataset.cella === `${extId}|2027-07-14`);
+    cellaExt.click();
+    const btnRM = [...doc.querySelectorAll(".menu-causale button")].find(b => b.dataset.c === 'RM');
+    ok(!!btnRM, "(A13b) menu con opzione RM (rinforzo Mestre)");
+    if (btnRM) btnRM.click();
+    await new Promise(r => setTimeout(r, 100));
+    const pt3 = valoreInData("PERSONALE IN TURNO", '2027-07-14');
+    ok(pt3 && Number(pt3.txt) === 5, "(A13c) con RM sul rinforzo: PERSONALE IN TURNO 14/07 = 5, trovato " + (pt3 && pt3.txt));
 
     // eliminazione del rinforzo
     doc.querySelector("#btn-rinforzo-elimina").click();
@@ -162,6 +171,19 @@ function leggiRighe(doc) {
     ok(ptN && Number(ptN.txt) === 1, "(A23) con causale 1 su q5: PERSONALE IN TURNO 04/03 resta 1, trovato " + (ptN && ptN.txt));
     const autN = valoreInData("AUTISTI 3°/4° IN SEDE", '2027-03-04');
     ok(autN && Number(autN.txt) === 1 && autN.cls.includes("critico"), "(A24) con causale 1 su q5: AUTISTI resta 1 e rosso (sotto 2), trovato " + (autN && autN.txt));
+
+    // causale M (malattia): l'autista in malattia NON viene contato (test di PR #5, qui consolidato)
+    const cellaQ1 = [...doc.querySelectorAll("#lenzuolo [data-cella]")].find(c => c.dataset.cella === 'q1|2027-07-14');
+    cellaQ1.click();
+    const btnM = [...doc.querySelectorAll(".menu-causale button")].find(b => b.dataset.c === 'M');
+    ok(!!btnM, "(A25) menu con opzione M (malattia)");
+    if (btnM) btnM.click();
+    await new Promise(r => setTimeout(r, 100));
+    const autM = valoreInData("AUTISTI 3°/4° IN SEDE", '2027-07-14');
+    ok(autM && Number(autM.txt) === 3, "(A26) autista in M NON contato: AUTISTI 14/07 = 3 (senza M era 4), trovato " + (autM && autM.txt));
+    ok(autM && !autM.cls.includes("critico"), "(A26b) 3 >= 2: cella non rossa");
+    const ptM = valoreInData("PERSONALE IN TURNO", '2027-07-14');
+    ok(ptM && Number(ptM.txt) === 3, "(A27) PERSONALE IN TURNO 14/07 = 3 (q1 in M non conta), trovato " + (ptM && ptM.txt));
   }
 
   /* ---------- scenario B: SOGLIA_AUTISTI_MIN = 5 (bundle variante) ---------- */

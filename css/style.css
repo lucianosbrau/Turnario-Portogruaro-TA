@@ -117,6 +117,7 @@ td.aut { text-align: center; }
 .lg.c-L b { background: #3fd14f; border: 1px solid #101010; } .lg.c-Mis b { background: #d6e4f7; } .lg.c-M b { background: #f6d7d5; }
 .lg.c-SO b { background: #e9dcf5; } .lg.c-R b { background: #d3eef1; } .lg.c-RP b { background: #ffe08a; }
 .lg.c-1 b { background: #f8bbd0; } .lg.c-2 b { background: #e1bee7; } .lg.c-A1 b { background: #ffe082; } .lg.c-A2 b { background: #ffcc80; }
+.lg.c-RM b { background: #c5cae9; }
 
 /* la pagina Presenze sfrutta tutta la larghezza del monitor (anche curvi/ultra-wide);
    la pagina Personale resta centrata per leggibilita' */
@@ -149,19 +150,20 @@ td.aut { text-align: center; }
 #lenzuolo td.cella.v-2, #lenzuolo-so td.cella.v-2{ background: #e1bee7; color: #4a148c; }
 #lenzuolo td.cella.v-A1, #lenzuolo-so td.cella.v-A1{ background: #ffe082; color: #ff6f00; }
 #lenzuolo td.cella.v-A2, #lenzuolo-so td.cella.v-A2{ background: #ffcc80; color: #e65100; }
+#lenzuolo td.cella.v-RM, #lenzuolo-so td.cella.v-RM{ background: #c5cae9; color: #1a237e; }
 #lenzuolo tr.effettivi td, #lenzuolo-so tr.effettivi td{ background: #e8f0e8; font-weight: 700; border-color: #b9c4cc; }
 #lenzuolo tr.effettivi.assenzetot td, #lenzuolo-so tr.effettivi.assenzetot td{ background: #ffe28a; color: #5a4300; }
 #lenzuolo tr.effettivi.assenzetot td.num.critico, #lenzuolo-so tr.effettivi.assenzetot td.num.critico{ background: #ff9999 !important; color: #7a1010; }
 
 /* tinte delle colonne per salto turno (palette dell'Excel) */
-.cella.colA1:not(.v-RP):not(.v-L):not(.v-Mis):not(.v-M):not(.v-SO):not(.v-R):not(.v-1):not(.v-2):not(.v-A1):not(.v-A2) { background: #f6fceb; }
-.cella.colA2:not(.v-RP):not(.v-L):not(.v-Mis):not(.v-M):not(.v-SO):not(.v-R):not(.v-1):not(.v-2):not(.v-A1):not(.v-A2) { background: #fff7da; }
-.cella.colA3:not(.v-RP):not(.v-L):not(.v-Mis):not(.v-M):not(.v-SO):not(.v-R):not(.v-1):not(.v-2):not(.v-A1):not(.v-A2) { background: #ebf5ff; }
-.cella.colA4:not(.v-RP):not(.v-L):not(.v-Mis):not(.v-M):not(.v-SO):not(.v-R):not(.v-1):not(.v-2):not(.v-A1):not(.v-A2) { background: #ffefef; }
-.cella.colA5:not(.v-RP):not(.v-L):not(.v-Mis):not(.v-M):not(.v-SO):not(.v-R):not(.v-1):not(.v-2):not(.v-A1):not(.v-A2) { background: #fff4e3; }
-.cella.colA6:not(.v-RP):not(.v-L):not(.v-Mis):not(.v-M):not(.v-SO):not(.v-R):not(.v-1):not(.v-2):not(.v-A1):not(.v-A2) { background: #f3edff; }
-.cella.colA7:not(.v-RP):not(.v-L):not(.v-Mis):not(.v-M):not(.v-SO):not(.v-R):not(.v-1):not(.v-2):not(.v-A1):not(.v-A2) { background: #ecf8f4; }
-.cella.colA8:not(.v-RP):not(.v-L):not(.v-Mis):not(.v-M):not(.v-SO):not(.v-R):not(.v-1):not(.v-2):not(.v-A1):not(.v-A2) { background: #f2f2f2; }
+.cella.colA1:not(.v-RP):not(.v-L):not(.v-Mis):not(.v-M):not(.v-SO):not(.v-R):not(.v-1):not(.v-2):not(.v-A1):not(.v-A2):not(.v-RM) { background: #f6fceb; }
+.cella.colA2:not(.v-RP):not(.v-L):not(.v-Mis):not(.v-M):not(.v-SO):not(.v-R):not(.v-1):not(.v-2):not(.v-A1):not(.v-A2):not(.v-RM) { background: #fff7da; }
+.cella.colA3:not(.v-RP):not(.v-L):not(.v-Mis):not(.v-M):not(.v-SO):not(.v-R):not(.v-1):not(.v-2):not(.v-A1):not(.v-A2):not(.v-RM) { background: #ebf5ff; }
+.cella.colA4:not(.v-RP):not(.v-L):not(.v-Mis):not(.v-M):not(.v-SO):not(.v-R):not(.v-1):not(.v-2):not(.v-A1):not(.v-A2):not(.v-RM) { background: #ffefef; }
+.cella.colA5:not(.v-RP):not(.v-L):not(.v-Mis):not(.v-M):not(.v-SO):not(.v-R):not(.v-1):not(.v-2):not(.v-A1):not(.v-A2):not(.v-RM) { background: #fff4e3; }
+.cella.colA6:not(.v-RP):not(.v-L):not(.v-Mis):not(.v-M):not(.v-SO):not(.v-R):not(.v-1):not(.v-2):not(.v-A1):not(.v-A2):not(.v-RM) { background: #f3edff; }
+.cella.colA7:not(.v-RP):not(.v-L):not(.v-Mis):not(.v-M):not(.v-SO):not(.v-R):not(.v-1):not(.v-2):not(.v-A1):not(.v-A2):not(.v-RM) { background: #ecf8f4; }
+.cella.colA8:not(.v-RP):not(.v-L):not(.v-Mis):not(.v-M):not(.v-SO):not(.v-R):not(.v-1):not(.v-2):not(.v-A1):not(.v-A2):not(.v-RM) { background: #f2f2f2; }
 
 #lenzuolo td.gray, #lenzuolo-so td.gray, #lenzuolo tr.gray td, #lenzuolo-so tr.gray td{ color: #adb8c2; background: #fbfcfd; }
 #lenzuolo tr.gray td.cella, #lenzuolo-so tr.gray td.cella{ color: #c2ccd5; }
